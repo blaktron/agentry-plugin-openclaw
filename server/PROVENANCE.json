@@ -1,12 +1,12 @@
 {
   "server": "agentry-mcp",
-  "version": "0.7.16",
-  "release": "https://github.com/blaktron/agentry-mcp/releases/download/v0.7.16/agentry-mcp-0.7.16.tar.gz",
-  "tarballSha256": "486ce01560c90c42d4715ed4e106122ac2042ee4dee9035b2661d0523c590870",
-  "sourceCommit": "15fbafc8bdac248ea01c328105dacec96d553208",
+  "version": "0.7.35",
+  "release": "https://github.com/blaktron/agentry-mcp/releases/download/v0.7.35/agentry-mcp-0.7.35.tar.gz",
+  "tarballSha256": "3c5d99c1bb8da4208d674c17290b8d1823756a4a4f0ca8f0bd2664dec871f26b",
+  "sourceCommit": "c9549c15762c8cd758d3572d451a4f7616fbc3f6",
   "signedBy": "F859BAEC0B0AD025",
   "bundler": "esbuild 0.28.2",
-  "bundleSha256": "a3b81a72a6494c855713288c6d58752affd6527613cdfcd5ff6bca5566d0128b",
+  "bundleSha256": "918100e4a5eea0f575ae77e4308a7515eae5ec5247eea113e12d1182e5b0e2d9",
   "minCli": "0.6.63",
   "node": ">=24",
   "packages": [
