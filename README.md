@@ -27,7 +27,7 @@ Agentry asks you to agree to and every argument of the call. The prompt holds
 question is cut and says so.
 
 Signing in stays with the gateway owner, in a terminal on the gateway host
-(`agentry login`). Documentation: https://docs.secureagentry.net/agentry/mcp/. Privacy: https://secureagentry.net/privacy.
+(`agentry login`). Documentation: https://docs.secureagentry.net/agentry/plugins/. Privacy: https://secureagentry.net/privacy.
 
 ## Inside a NemoClaw sandbox
 
