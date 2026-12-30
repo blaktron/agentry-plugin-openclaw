@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Agentry MCP server 0.7.35, bundled from the signed release agentry-mcp-0.7.35.tar.gz
-// (sha256 3c5d99c1bb8da4208d674c17290b8d1823756a4a4f0ca8f0bd2664dec871f26b). Third-party licences: THIRD-PARTY-NOTICES.md.
+// Agentry MCP server 0.7.39, bundled from the signed release agentry-mcp-0.7.39.tar.gz
+// (sha256 4757ac9336970d0866b293b868231dc16b22ba4e58d504357a28f8371a516bc7). Third-party licences: THIRD-PARTY-NOTICES.md.
 import { createRequire as __agentryCreateRequire } from "node:module";
 const require = __agentryCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -811,8 +811,8 @@ var require_codegen = __commonJS({
         for (const [key, value2] of keyValues) {
           if (code.length > 1)
             code.push(",");
-          code.push(key);
-          if (key !== value2 || this.opts.es5) {
+          (0, code_1.addCodeArg)(code, key);
+          if (typeof key == "string" || key !== value2 || this.opts.es5) {
             code.push(":");
             (0, code_1.addCodeArg)(code, value2);
           }
@@ -1061,7 +1061,7 @@ var require_util = __commonJS({
   "node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
+    exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.emptyObj = exports.nullPrototype = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
     var codegen_1 = require_codegen();
     var code_1 = require_code();
     function toHash(arr) {
@@ -1157,13 +1157,13 @@ var require_util = __commonJS({
     exports.mergeEvaluated = {
       props: makeMergeEvaluated({
         mergeNames: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true && ${from} !== undefined`, () => {
-          gen.if((0, codegen_1._)`${from} === true`, () => gen.assign(to, true), () => gen.assign(to, (0, codegen_1._)`${to} || {}`).code((0, codegen_1._)`Object.assign(${to}, ${from})`));
+          gen.if((0, codegen_1._)`${from} === true`, () => gen.assign(to, true), () => gen.assign(to, (0, codegen_1._)`${to} || ${emptyObj(gen)}`).code((0, codegen_1._)`Object.assign(${to}, ${from})`));
         }),
         mergeToName: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true`, () => {
           if (from === true) {
             gen.assign(to, true);
           } else {
-            gen.assign(to, (0, codegen_1._)`${to} || {}`);
+            gen.assign(to, (0, codegen_1._)`${to} || ${emptyObj(gen)}`);
             setEvaluated(gen, to, from);
           }
         }),
@@ -1180,7 +1180,7 @@ var require_util = __commonJS({
     function evaluatedPropsToName(gen, ps) {
       if (ps === true)
         return gen.var("props", true);
-      const props = gen.var("props", (0, codegen_1._)`{}`);
+      const props = gen.var("props", emptyObj(gen));
       if (ps !== void 0)
         setEvaluated(gen, props, ps);
       return props;
@@ -1190,6 +1190,12 @@ var require_util = __commonJS({
       Object.keys(ps).forEach((p) => gen.assign((0, codegen_1._)`${props}${(0, codegen_1.getProperty)(p)}`, true));
     }
     exports.setEvaluated = setEvaluated;
+    exports.nullPrototype = /* @__PURE__ */ Object.create(null);
+    function emptyObj(gen) {
+      const proto = gen.scopeValue("emptyObj", { ref: exports.nullPrototype, code: (0, codegen_1._)`Object.create(null)` });
+      return (0, codegen_1._)`Object.create(${proto})`;
+    }
+    exports.emptyObj = emptyObj;
     var snippets = {};
     function useFunc(gen, f) {
       return gen.scopeValue("func", {
@@ -1536,7 +1542,7 @@ var require_dataType = __commonJS({
         const wrongType = checkDataTypes(types, data, opts.strictNumbers, DataType.Wrong);
         gen.if(wrongType, () => {
           if (coerceTo.length)
-            coerceData(it, types, coerceTo);
+            coerceData(it, coerceTo);
           else
             reportTypeError(it);
         });
@@ -1548,12 +1554,12 @@ var require_dataType = __commonJS({
     function coerceToTypes(types, coerceTypes) {
       return coerceTypes ? types.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
     }
-    function coerceData(it, types, coerceTo) {
+    function coerceData(it, coerceTo) {
       const { gen, data, opts } = it;
       const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data}`);
       const coerced = gen.let("coerced", (0, codegen_1._)`undefined`);
       if (opts.coerceTypes === "array") {
-        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(types, data, opts.strictNumbers), () => gen.assign(coerced, data)));
+        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(coerceTo, data, opts.strictNumbers), () => gen.assign(coerced, data)));
       }
       gen.if((0, codegen_1._)`${coerced} !== undefined`);
       for (const t of coerceTo) {
@@ -1624,15 +1630,21 @@ var require_dataType = __commonJS({
       }
     }
     exports.checkDataType = checkDataType;
-    function checkDataTypes(dataTypes, data, strictNums, correct) {
+    function checkDataTypes(dataTypes, data, strictNums, correct = DataType.Correct) {
       if (dataTypes.length === 1) {
         return checkDataType(dataTypes[0], data, strictNums, correct);
       }
       let cond;
       const types = (0, util_1.toHash)(dataTypes);
+      const isCorrect = correct === DataType.Correct;
       if (types.array && types.object) {
-        const notObj = (0, codegen_1._)`typeof ${data} != "object"`;
-        cond = types.null ? notObj : (0, codegen_1._)`!${data} || ${notObj}`;
+        if (isCorrect) {
+          const isObj = (0, codegen_1._)`typeof ${data} == "object"`;
+          cond = types.null ? isObj : (0, codegen_1._)`${data} && ${isObj}`;
+        } else {
+          const notObj = (0, codegen_1._)`typeof ${data} != "object"`;
+          cond = types.null ? notObj : (0, codegen_1._)`!${data} || ${notObj}`;
+        }
         delete types.null;
         delete types.array;
         delete types.object;
@@ -1641,8 +1653,10 @@ var require_dataType = __commonJS({
       }
       if (types.number)
         delete types.integer;
-      for (const t in types)
-        cond = (0, codegen_1.and)(cond, checkDataType(t, data, strictNums, correct));
+      const combine = isCorrect ? codegen_1.or : codegen_1.and;
+      for (const t in types) {
+        cond = combine(cond, checkDataType(t, data, strictNums, correct));
+      }
       return cond;
     }
     exports.checkDataTypes = checkDataTypes;
@@ -2048,6 +2062,8 @@ var require_subschema = __commonJS({
 var require_fast_deep_equal = __commonJS({
   "node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
+    var objectPrototype = Object.prototype;
+    var hasOwnProperty = objectPrototype.hasOwnProperty;
     module.exports = function equal(a, b) {
       if (a === b) return true;
       if (a && b && typeof a == "object" && typeof b == "object") {
@@ -2061,13 +2077,13 @@ var require_fast_deep_equal = __commonJS({
           return true;
         }
         if (a.constructor === RegExp) return a.source === b.source && a.flags === b.flags;
-        if (a.valueOf !== Object.prototype.valueOf) return a.valueOf() === b.valueOf();
-        if (a.toString !== Object.prototype.toString) return a.toString() === b.toString();
+        if (a.valueOf !== objectPrototype.valueOf && typeof a.valueOf == "function" && typeof b.valueOf == "function") return a.valueOf() === b.valueOf();
+        if (a.toString !== objectPrototype.toString && typeof a.toString == "function" && typeof b.toString == "function") return a.toString() === b.toString();
         keys = Object.keys(a);
         length = keys.length;
         if (length !== Object.keys(b).length) return false;
         for (i = length; i-- !== 0; )
-          if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false;
+          if (!hasOwnProperty.call(b, keys[i])) return false;
         for (i = length; i-- !== 0; ) {
           var key = keys[i];
           if (!equal(a[key], b[key])) return false;
@@ -2337,6 +2353,7 @@ var require_validate = __commonJS({
     var keyword_1 = require_keyword();
     var subschema_1 = require_subschema();
     var codegen_1 = require_codegen();
+    var code_1 = require_code();
     var names_1 = require_names();
     var resolve_1 = require_resolve();
     var util_1 = require_util();
@@ -2406,7 +2423,7 @@ var require_validate = __commonJS({
     }
     function funcSourceUrl(schema, opts) {
       const schId = typeof schema == "object" && schema[opts.schemaId];
-      return schId && (opts.code.source || opts.code.process) ? (0, codegen_1._)`/*# sourceURL=${schId} */` : codegen_1.nil;
+      return schId && (opts.code.source || opts.code.process) ? (0, codegen_1._)`/*# sourceURL=${new code_1._Code((0, code_1.safeStringify)(schId).replace(/\*\//g, "*\\/"))} */` : codegen_1.nil;
     }
     function subschemaCode(it, valid) {
       if (isSchemaObj(it)) {
@@ -2960,14 +2977,15 @@ var require_compile = __commonJS({
         }
         if (this.opts.unevaluated) {
           const { props, items } = schemaCxt;
-          validate3.evaluated = {
+          const evaluated = evaluatedRecord(gen, {
             props: props instanceof codegen_1.Name ? void 0 : props,
             items: items instanceof codegen_1.Name ? void 0 : items,
             dynamicProps: props instanceof codegen_1.Name,
             dynamicItems: items instanceof codegen_1.Name
-          };
+          });
+          validate3.evaluated = evaluated.ref;
           if (validate3.source)
-            validate3.source.evaluated = (0, codegen_1.stringify)(validate3.evaluated);
+            validate3.source.evaluated = evaluated.code;
         }
         sch.validate = validate3;
         return sch;
@@ -2982,6 +3000,16 @@ var require_compile = __commonJS({
       }
     }
     exports.compileSchema = compileSchema;
+    function evaluatedRecord(gen, evaluated) {
+      const { props, ...rest } = evaluated;
+      if (typeof props != "object")
+        return { ref: evaluated, code: (0, codegen_1.stringify)(evaluated) };
+      const propsCode = (0, codegen_1._)`Object.assign(${(0, util_1.emptyObj)(gen)}, ${(0, codegen_1.stringify)(props)})`;
+      return {
+        ref: { ...rest, props: Object.assign(Object.create(util_1.nullPrototype), props) },
+        code: (0, codegen_1._)`Object.assign(${(0, codegen_1.stringify)(rest)}, {props: ${propsCode}})`
+      };
+    }
     function resolveRef2(root, baseId, ref) {
       var _a3;
       ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
@@ -4298,7 +4326,7 @@ var require_core = __commonJS({
   "node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
+    exports.not = exports.or = exports.and = exports.ValueScope = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
     var validate_1 = require_validate();
     Object.defineProperty(exports, "KeywordCxt", { enumerable: true, get: function() {
       return validate_1.KeywordCxt;
@@ -4322,11 +4350,24 @@ var require_core = __commonJS({
     Object.defineProperty(exports, "CodeGen", { enumerable: true, get: function() {
       return codegen_1.CodeGen;
     } });
+    var codegen_2 = require_codegen();
+    Object.defineProperty(exports, "ValueScope", { enumerable: true, get: function() {
+      return codegen_2.ValueScope;
+    } });
+    Object.defineProperty(exports, "and", { enumerable: true, get: function() {
+      return codegen_2.and;
+    } });
+    Object.defineProperty(exports, "or", { enumerable: true, get: function() {
+      return codegen_2.or;
+    } });
+    Object.defineProperty(exports, "not", { enumerable: true, get: function() {
+      return codegen_2.not;
+    } });
     var validation_error_1 = require_validation_error();
     var ref_error_1 = require_ref_error();
     var rules_1 = require_rules();
     var compile_1 = require_compile();
-    var codegen_2 = require_codegen();
+    var codegen_3 = require_codegen();
     var resolve_1 = require_resolve();
     var dataType_1 = require_dataType();
     var util_1 = require_util();
@@ -4348,6 +4389,7 @@ var require_core = __commonJS({
       "validate$data",
       "func",
       "obj",
+      "emptyObj",
       "Error"
     ]);
     var removedOptions = {
@@ -4411,7 +4453,7 @@ var require_core = __commonJS({
         this._cache = /* @__PURE__ */ new Map();
         opts = this.opts = { ...opts, ...requiredOptions(opts) };
         const { es5, lines } = this.opts.code;
-        this.scope = new codegen_2.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines });
+        this.scope = new codegen_3.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines });
         this.logger = getLogger(opts.logger);
         const formatOpt = opts.validateFormats;
         opts.validateFormats = false;
@@ -5408,7 +5450,7 @@ var require_uniqueItems = __commonJS({
         function loopN(i, j) {
           const item = gen.name("item");
           const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item, it.opts.strictNumbers, dataType_1.DataType.Wrong);
-          const indices = gen.const("indices", (0, codegen_1._)`{}`);
+          const indices = gen.const("indices", itemTypes.includes("string") ? (0, util_1.emptyObj)(gen) : (0, codegen_1._)`{}`);
           gen.for((0, codegen_1._)`;${i}--;`, () => {
             gen.let(item, (0, codegen_1._)`${data}[${i}]`);
             gen.if(wrongType, (0, codegen_1._)`continue`);
@@ -6131,7 +6173,7 @@ var require_patternProperties = __commonJS({
         }
         const checkProperties = opts.strictSchema && !opts.allowMatchingProperties && parentSchema.properties;
         const valid = gen.name("valid");
-        if (it.props !== true && !(it.props instanceof codegen_1.Name)) {
+        if (it.opts.unevaluated && it.props !== true && !(it.props instanceof codegen_1.Name)) {
           it.props = (0, util_2.evaluatedPropsToName)(gen, it.props);
         }
         const { props } = it;
@@ -6168,7 +6210,7 @@ var require_patternProperties = __commonJS({
                   dataPropType: util_2.Type.Str
                 }, valid);
               }
-              if (it.opts.unevaluated && props !== true) {
+              if (props instanceof codegen_1.Name) {
                 gen.assign((0, codegen_1._)`${props}[${key}]`, true);
               } else if (!alwaysValid && !it.allErrors) {
                 gen.if((0, codegen_1.not)(valid), () => gen.break());
@@ -6877,7 +6919,7 @@ var require_ajv = __commonJS({
   "node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
+    exports.MissingRefError = exports.ValidationError = exports.not = exports.or = exports.and = exports.ValueScope = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
     var core_1 = require_core();
     var draft7_1 = require_draft7();
     var discriminator_1 = require_discriminator();
@@ -6930,6 +6972,19 @@ var require_ajv = __commonJS({
     } });
     Object.defineProperty(exports, "CodeGen", { enumerable: true, get: function() {
       return codegen_1.CodeGen;
+    } });
+    var codegen_2 = require_codegen();
+    Object.defineProperty(exports, "ValueScope", { enumerable: true, get: function() {
+      return codegen_2.ValueScope;
+    } });
+    Object.defineProperty(exports, "and", { enumerable: true, get: function() {
+      return codegen_2.and;
+    } });
+    Object.defineProperty(exports, "or", { enumerable: true, get: function() {
+      return codegen_2.or;
+    } });
+    Object.defineProperty(exports, "not", { enumerable: true, get: function() {
+      return codegen_2.not;
     } });
     var validation_error_1 = require_validation_error();
     Object.defineProperty(exports, "ValidationError", { enumerable: true, get: function() {
@@ -26980,6 +27035,47 @@ function date4(params) {
 }
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+var MAX_ISSUES = 10;
+function limitIssues(schema) {
+  let count = 0;
+  let limited;
+  function build() {
+    const def2 = schema._zod.def;
+    const item = def2.type === "array" ? def2.element : def2.valueType;
+    const counted = clone(item);
+    counted._zod.run = (payload, ctx) => {
+      if (count >= MAX_ISSUES)
+        return payload;
+      const result = item._zod.run(payload, ctx);
+      count += result.issues.length;
+      return result;
+    };
+    return clone(schema, { ...def2, [def2.type === "array" ? "element" : "valueType"]: counted });
+  }
+  schema._zod.run = (payload, ctx) => {
+    const outer = count;
+    count = 0;
+    try {
+      const result = (limited ?? (limited = build()))._zod.run(payload, ctx);
+      if (count >= MAX_ISSUES) {
+        if (result.issues.length === 0)
+          result.issues.push({ code: "custom", input: payload.value });
+        for (const issue2 of result.issues)
+          Object.assign(issue2, { continue: false });
+      }
+      return result;
+    } finally {
+      count = outer;
+    }
+  };
+  return schema;
+}
+function arrayOf(item) {
+  return limitIssues(array(item));
+}
+function recordOf(value2) {
+  return limitIssues(record(string2(), value2));
+}
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -27140,7 +27236,7 @@ var IconSchema = object({
    *
    * If not provided, the client should assume that the icon can be used at any size.
    */
-  sizes: array(string2()).optional(),
+  sizes: arrayOf(string2()).optional(),
   /**
    * Optional specifier for the theme this icon is designed for. `light` indicates
    * the icon is designed to be used with a light background, and `dark` indicates
@@ -27162,7 +27258,7 @@ var IconsSchema = object({
    * - `image/svg+xml` - SVG images (scalable but requires security precautions)
    * - `image/webp` - WebP images (modern, efficient format)
    */
-  icons: array(IconSchema).optional()
+  icons: arrayOf(IconSchema).optional()
 });
 var BaseMetadataSchema = object({
   /** Intended for programmatic or logical use, but used as a display name in past specs or fallback */
@@ -27204,10 +27300,14 @@ var ElicitationCapabilitySchema = preprocess((value2) => {
     }
   }
   return value2;
-}, intersection(object({
-  form: FormElicitationCapabilitySchema.optional(),
-  url: AssertObjectSchema.optional()
-}), record(string2(), unknown()).optional()));
+}, intersection(
+  object({
+    form: FormElicitationCapabilitySchema.optional(),
+    url: AssertObjectSchema.optional()
+  }),
+  // The left side already returns form.
+  record(string2(), unknown()).overwrite(({ form: _form, ...rest }) => rest).optional()
+));
 var ClientTasksCapabilitySchema = looseObject({
   /**
    * Present if the client supports listing tasks.
@@ -27260,7 +27360,7 @@ var ClientCapabilitiesSchema = object({
   /**
    * Experimental, non-standard capabilities that the client supports.
    */
-  experimental: record(string2(), AssertObjectSchema).optional(),
+  experimental: recordOf(AssertObjectSchema).optional(),
   /**
    * Present if the client supports sampling from an LLM.
    */
@@ -27295,7 +27395,7 @@ var ClientCapabilitiesSchema = object({
   /**
    * Extensions that the client supports. Keys are extension identifiers (vendor-prefix/extension-name).
    */
-  extensions: record(string2(), AssertObjectSchema).optional()
+  extensions: recordOf(AssertObjectSchema).optional()
 });
 var InitializeRequestParamsSchema = BaseRequestParamsSchema.extend({
   /**
@@ -27313,7 +27413,7 @@ var ServerCapabilitiesSchema = object({
   /**
    * Experimental, non-standard capabilities that the server supports.
    */
-  experimental: record(string2(), AssertObjectSchema).optional(),
+  experimental: recordOf(AssertObjectSchema).optional(),
   /**
    * Present if the server supports sending log messages to the client.
    */
@@ -27360,7 +27460,7 @@ var ServerCapabilitiesSchema = object({
   /**
    * Extensions that the server supports. Keys are extension identifiers (vendor-prefix/extension-name).
    */
-  extensions: record(string2(), AssertObjectSchema).optional()
+  extensions: recordOf(AssertObjectSchema).optional()
 });
 var InitializeResultSchema = ResultSchema.extend({
   /**
@@ -27476,7 +27576,7 @@ var ListTasksRequestSchema = PaginatedRequestSchema.extend({
   method: literal("tasks/list")
 });
 var ListTasksResultSchema = PaginatedResultSchema.extend({
-  tasks: array(TaskSchema)
+  tasks: arrayOf(TaskSchema)
 });
 var CancelTaskRequestSchema = RequestSchema.extend({
   method: literal("tasks/cancel"),
@@ -27525,7 +27625,7 @@ var AnnotationsSchema = object({
   /**
    * Intended audience(s) for the resource.
    */
-  audience: array(RoleSchema).optional(),
+  audience: arrayOf(RoleSchema).optional(),
   /**
    * Importance hint for the resource, from 0 (least) to 1 (most).
    */
@@ -27599,13 +27699,13 @@ var ListResourcesRequestSchema = PaginatedRequestSchema.extend({
   method: literal("resources/list")
 });
 var ListResourcesResultSchema = PaginatedResultSchema.extend({
-  resources: array(ResourceSchema)
+  resources: arrayOf(ResourceSchema)
 });
 var ListResourceTemplatesRequestSchema = PaginatedRequestSchema.extend({
   method: literal("resources/templates/list")
 });
 var ListResourceTemplatesResultSchema = PaginatedResultSchema.extend({
-  resourceTemplates: array(ResourceTemplateSchema)
+  resourceTemplates: arrayOf(ResourceTemplateSchema)
 });
 var ResourceRequestParamsSchema = BaseRequestParamsSchema.extend({
   /**
@@ -27621,7 +27721,7 @@ var ReadResourceRequestSchema = RequestSchema.extend({
   params: ReadResourceRequestParamsSchema
 });
 var ReadResourceResultSchema = ResultSchema.extend({
-  contents: array(union([TextResourceContentsSchema, BlobResourceContentsSchema]))
+  contents: arrayOf(union([TextResourceContentsSchema, BlobResourceContentsSchema]))
 });
 var ResourceListChangedNotificationSchema = NotificationSchema.extend({
   method: literal("notifications/resources/list_changed"),
@@ -27671,7 +27771,7 @@ var PromptSchema = object({
   /**
    * A list of arguments to use for templating the prompt.
    */
-  arguments: optional(array(PromptArgumentSchema)),
+  arguments: optional(arrayOf(PromptArgumentSchema)),
   /**
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
@@ -27682,7 +27782,7 @@ var ListPromptsRequestSchema = PaginatedRequestSchema.extend({
   method: literal("prompts/list")
 });
 var ListPromptsResultSchema = PaginatedResultSchema.extend({
-  prompts: array(PromptSchema)
+  prompts: arrayOf(PromptSchema)
 });
 var GetPromptRequestParamsSchema = BaseRequestParamsSchema.extend({
   /**
@@ -27692,7 +27792,7 @@ var GetPromptRequestParamsSchema = BaseRequestParamsSchema.extend({
   /**
    * Arguments to use for templating the prompt.
    */
-  arguments: record(string2(), string2()).optional()
+  arguments: recordOf(string2()).optional()
 });
 var GetPromptRequestSchema = RequestSchema.extend({
   method: literal("prompts/get"),
@@ -27809,7 +27909,7 @@ var GetPromptResultSchema = ResultSchema.extend({
    * An optional description for the prompt.
    */
   description: string2().optional(),
-  messages: array(PromptMessageSchema)
+  messages: arrayOf(PromptMessageSchema)
 });
 var PromptListChangedNotificationSchema = NotificationSchema.extend({
   method: literal("notifications/prompts/list_changed"),
@@ -27878,8 +27978,8 @@ var ToolSchema = object({
    */
   inputSchema: object({
     type: literal("object"),
-    properties: record(string2(), AssertObjectSchema).optional(),
-    required: array(string2()).optional()
+    properties: recordOf(AssertObjectSchema).optional(),
+    required: arrayOf(string2()).optional()
   }).catchall(unknown()),
   /**
    * An optional JSON Schema 2020-12 object defining the structure of the tool's output
@@ -27888,8 +27988,8 @@ var ToolSchema = object({
    */
   outputSchema: object({
     type: literal("object"),
-    properties: record(string2(), AssertObjectSchema).optional(),
-    required: array(string2()).optional()
+    properties: recordOf(AssertObjectSchema).optional(),
+    required: arrayOf(string2()).optional()
   }).catchall(unknown()).optional(),
   /**
    * Optional additional tool information.
@@ -27909,7 +28009,7 @@ var ListToolsRequestSchema = PaginatedRequestSchema.extend({
   method: literal("tools/list")
 });
 var ListToolsResultSchema = PaginatedResultSchema.extend({
-  tools: array(ToolSchema)
+  tools: arrayOf(ToolSchema)
 });
 var CallToolResultSchema = ResultSchema.extend({
   /**
@@ -27918,7 +28018,7 @@ var CallToolResultSchema = ResultSchema.extend({
    * If the Tool does not define an outputSchema, this field MUST be present in the result.
    * For backwards compatibility, this field is always present, but it may be empty.
    */
-  content: array(ContentBlockSchema).default([]),
+  content: arrayOf(ContentBlockSchema).default([]),
   /**
    * An object containing structured tool output.
    *
@@ -28021,7 +28121,7 @@ var ModelPreferencesSchema = object({
   /**
    * Optional hints to use for model selection.
    */
-  hints: array(ModelHintSchema).optional(),
+  hints: arrayOf(ModelHintSchema).optional(),
   /**
    * How much to prioritize cost when selecting a model.
    */
@@ -28047,7 +28147,7 @@ var ToolChoiceSchema = object({
 var ToolResultContentSchema = object({
   type: literal("tool_result"),
   toolUseId: string2().describe("The unique identifier for the corresponding tool call."),
-  content: array(ContentBlockSchema).default([]),
+  content: arrayOf(ContentBlockSchema).default([]),
   structuredContent: object({}).loose().optional(),
   isError: boolean2().optional(),
   /**
@@ -28066,7 +28166,7 @@ var SamplingMessageContentBlockSchema = discriminatedUnion("type", [
 ]);
 var SamplingMessageSchema = object({
   role: RoleSchema,
-  content: union([SamplingMessageContentBlockSchema, array(SamplingMessageContentBlockSchema)]),
+  content: union([SamplingMessageContentBlockSchema, arrayOf(SamplingMessageContentBlockSchema)]),
   /**
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
@@ -28074,7 +28174,7 @@ var SamplingMessageSchema = object({
   _meta: record(string2(), unknown()).optional()
 });
 var CreateMessageRequestParamsSchema = TaskAugmentedRequestParamsSchema.extend({
-  messages: array(SamplingMessageSchema),
+  messages: arrayOf(SamplingMessageSchema),
   /**
    * The server's preferences for which model to select. The client MAY modify or omit this request.
    */
@@ -28098,7 +28198,7 @@ var CreateMessageRequestParamsSchema = TaskAugmentedRequestParamsSchema.extend({
    * The client MAY choose to sample fewer tokens than the requested maximum.
    */
   maxTokens: number2().int(),
-  stopSequences: array(string2()).optional(),
+  stopSequences: arrayOf(string2()).optional(),
   /**
    * Optional metadata to pass through to the LLM provider. The format of this metadata is provider-specific.
    */
@@ -28107,7 +28207,7 @@ var CreateMessageRequestParamsSchema = TaskAugmentedRequestParamsSchema.extend({
    * Tools that the model may use during generation.
    * The client MUST return an error if this field is provided but ClientCapabilities.sampling.tools is not declared.
    */
-  tools: array(ToolSchema).optional(),
+  tools: arrayOf(ToolSchema).optional(),
   /**
    * Controls how the model uses tools.
    * The client MUST return an error if this field is provided but ClientCapabilities.sampling.tools is not declared.
@@ -28162,7 +28262,7 @@ var CreateMessageResultWithToolsSchema = ResultSchema.extend({
   /**
    * Response content. May be a single block or array. May include ToolUseContent if stopReason is "toolUse".
    */
-  content: union([SamplingMessageContentBlockSchema, array(SamplingMessageContentBlockSchema)])
+  content: union([SamplingMessageContentBlockSchema, arrayOf(SamplingMessageContentBlockSchema)])
 });
 var BooleanSchemaSchema = object({
   type: literal("boolean"),
@@ -28191,14 +28291,14 @@ var UntitledSingleSelectEnumSchemaSchema = object({
   type: literal("string"),
   title: string2().optional(),
   description: string2().optional(),
-  enum: array(string2()),
+  enum: arrayOf(string2()),
   default: string2().optional()
 });
 var TitledSingleSelectEnumSchemaSchema = object({
   type: literal("string"),
   title: string2().optional(),
   description: string2().optional(),
-  oneOf: array(object({
+  oneOf: arrayOf(object({
     const: string2(),
     title: string2()
   })),
@@ -28208,8 +28308,8 @@ var LegacyTitledEnumSchemaSchema = object({
   type: literal("string"),
   title: string2().optional(),
   description: string2().optional(),
-  enum: array(string2()),
-  enumNames: array(string2()).optional(),
+  enum: arrayOf(string2()),
+  enumNames: arrayOf(string2()).optional(),
   default: string2().optional()
 });
 var SingleSelectEnumSchemaSchema = union([UntitledSingleSelectEnumSchemaSchema, TitledSingleSelectEnumSchemaSchema]);
@@ -28221,9 +28321,9 @@ var UntitledMultiSelectEnumSchemaSchema = object({
   maxItems: number2().optional(),
   items: object({
     type: literal("string"),
-    enum: array(string2())
+    enum: arrayOf(string2())
   }),
-  default: array(string2()).optional()
+  default: arrayOf(string2()).optional()
 });
 var TitledMultiSelectEnumSchemaSchema = object({
   type: literal("array"),
@@ -28232,12 +28332,12 @@ var TitledMultiSelectEnumSchemaSchema = object({
   minItems: number2().optional(),
   maxItems: number2().optional(),
   items: object({
-    anyOf: array(object({
+    anyOf: arrayOf(object({
       const: string2(),
       title: string2()
     }))
   }),
-  default: array(string2()).optional()
+  default: arrayOf(string2()).optional()
 });
 var MultiSelectEnumSchemaSchema = union([UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema]);
 var EnumSchemaSchema = union([LegacyTitledEnumSchemaSchema, SingleSelectEnumSchemaSchema, MultiSelectEnumSchemaSchema]);
@@ -28259,8 +28359,8 @@ var ElicitRequestFormParamsSchema = TaskAugmentedRequestParamsSchema.extend({
    */
   requestedSchema: object({
     type: literal("object"),
-    properties: record(string2(), PrimitiveSchemaDefinitionSchema),
-    required: array(string2()).optional()
+    properties: recordOf(PrimitiveSchemaDefinitionSchema),
+    required: arrayOf(string2()).optional()
   })
 });
 var ElicitRequestURLParamsSchema = TaskAugmentedRequestParamsSchema.extend({
@@ -28311,7 +28411,7 @@ var ElicitResultSchema = ResultSchema.extend({
    * Per MCP spec, content is "typically omitted" for decline/cancel actions.
    * We normalize null to undefined for leniency while maintaining type compatibility.
    */
-  content: preprocess((val) => val === null ? void 0 : val, record(string2(), union([string2(), number2(), boolean2(), array(string2())])).optional())
+  content: preprocess((val) => val === null ? void 0 : val, recordOf(union([string2(), number2(), boolean2(), arrayOf(string2())])).optional())
 });
 var ResourceTemplateReferenceSchema = object({
   type: literal("ref/resource"),
@@ -28346,7 +28446,7 @@ var CompleteRequestParamsSchema = BaseRequestParamsSchema.extend({
     /**
      * Previously-resolved variables in a URI template or prompt.
      */
-    arguments: record(string2(), string2()).optional()
+    arguments: recordOf(string2()).optional()
   }).optional()
 });
 var CompleteRequestSchema = RequestSchema.extend({
@@ -28370,7 +28470,7 @@ var CompleteResultSchema = ResultSchema.extend({
     /**
      * An array of completion values. Must not exceed 100 items.
      */
-    values: array(string2()).max(100),
+    values: limitIssues(array(string2()).max(100)),
     /**
      * The total number of completion options available. This can exceed the number of values actually sent in the response.
      */
@@ -28401,7 +28501,7 @@ var ListRootsRequestSchema = RequestSchema.extend({
   params: BaseRequestParamsSchema.optional()
 });
 var ListRootsResultSchema = ResultSchema.extend({
-  roots: array(RootSchema)
+  roots: arrayOf(RootSchema)
 });
 var RootsListChangedNotificationSchema = NotificationSchema.extend({
   method: literal("notifications/roots/list_changed"),
@@ -28639,7 +28739,10 @@ var ALL_FEATURES = {
   runhostSchedules: true,
   runhostAgents: true,
   savedModels: true,
+  overseer: true,
   agentModels: true,
+  agentSiteLists: true,
+  agentMessengers: true,
   runhostModels: true,
   agentRunhostModels: true,
   managedSettings: true,
@@ -28665,7 +28768,10 @@ var FEATURE_TOOLS = {
   runhostSchedules: "agentry_schedule_list's on",
   runhostAgents: "the agent tools' on",
   savedModels: "agentry_run's and agentry_session_start's model, agentry_models_list and agentry_providers_list",
+  overseer: "agentry_run's and agentry_session_start's overseer",
   agentModels: "agentry_agent_model",
+  agentSiteLists: "agentry_agent_sites",
+  agentMessengers: "agentry_agent_messengers",
   runhostModels: "agentry_models_list's on, and agentry_run's and agentry_session_start's model with on",
   agentRunhostModels: "agentry_agent_model's on",
   managedSettings: "agentry_managed_show and agentry_managed_refresh",
@@ -28725,7 +28831,6 @@ function runCli(bin, argv, opts = {}) {
       env: { ...process.env, ...opts.env },
       stdio: ["ignore", "pipe", "pipe"]
     });
-    opts.onSpawn?.(child.pid);
     let stdout = "";
     let stderr = "";
     let settled = false;
@@ -28872,6 +28977,9 @@ async function checkCli(bin, floor = MIN_CLI_VERSION) {
   const schedulesHelp = await runCli(bin, ["runhost", "schedules", "--help"], {
     timeoutMs: 1e4
   });
+  const messengerHelp = await runCli(bin, ["agent", "messenger", "list", "--help"], {
+    timeoutMs: 1e4
+  });
   const configureHelp = await runCli(bin, ["agent", "configure", "--help"], { timeoutMs: 1e4 });
   const managedHelp = await runCli(bin, ["managed", "show", "--help"], { timeoutMs: 1e4 });
   const exportHelp = await runCli(bin, ["runs", "export", "--help"], { timeoutMs: 1e4 });
@@ -28898,7 +29006,10 @@ async function checkCli(bin, floor = MIN_CLI_VERSION) {
       runhostSchedules: /schedules <name>/.test(schedulesHelp.stdout + schedulesHelp.stderr),
       runhostAgents: /--on string\s+run the command on the remote runhost/.test(attachHelp.stdout + attachHelp.stderr),
       savedModels: /--model\b/.test(runHelp),
+      overseer: /--overseer\b/.test(runHelp),
       agentModels: /--model string\s+the saved model it runs on/.test(configureHelp.stdout + configureHelp.stderr),
+      agentSiteLists: /--browser-site stringArray/.test(configureHelp.stdout + configureHelp.stderr) && /--fetch-site stringArray/.test(configureHelp.stdout + configureHelp.stderr),
+      agentMessengers: /agent messenger list <name>/.test(messengerHelp.stdout + messengerHelp.stderr),
       runhostModels: /--model\b[^\n]*with --on, its credential alone travels with the run/.test(runHelp),
       agentRunhostModels: /--model string[^\n]*with --on, one the runhost holds/.test(configureHelp.stdout + configureHelp.stderr),
       managedSettings: /agentry managed show/.test(managedHelp.stdout + managedHelp.stderr),
@@ -37081,15 +37192,46 @@ ${log}` : message }],
 // dist/runs.js
 import { spawn as spawn2 } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { closeSync, openSync } from "node:fs";
-import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { closeSync, openSync, readSync } from "node:fs";
+import { mkdir, readdir, readFile as readFile2, rename, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join as join2, resolve } from "node:path";
+import { StringDecoder } from "node:string_decoder";
+
+// dist/process.js
+import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
+async function processStart(pid) {
+  if (process.platform === "linux") {
+    const [stat3, boot] = await Promise.all([
+      readFile(`/proc/${pid}/stat`, "utf8").catch(() => ""),
+      readFile("/proc/sys/kernel/random/boot_id", "utf8").catch(() => "")
+    ]);
+    const ticks = stat3.slice(stat3.lastIndexOf(")") + 2).split(" ")[19];
+    return ticks ? `${boot.trim()} ${ticks}` : void 0;
+  }
+  if (process.platform === "win32")
+    return void 0;
+  return new Promise((resolve8) => {
+    execFile(
+      "ps",
+      ["-o", "lstart=", "-p", String(pid)],
+      // The same words whatever the language and the time zone are by then.
+      { env: { ...process.env, LC_ALL: "C", TZ: "UTC" }, timeout: 5e3 },
+      (err, stdout) => resolve8(err ? void 0 : stdout.trim() || void 0)
+    );
+  });
+}
+
+// dist/runs.js
 var KEEP_RECORDS_MS = 14 * 24 * 60 * 60 * 1e3;
 var PROGRESS_LINES = 40;
+var FOLLOW_MS = 200;
 var RunRegistry = class {
   d;
   held = /* @__PURE__ */ new Map();
+  /** Set once the server is going: no run starts any more. */
+  closing = false;
   /** One write of a record at a time, in order, so a start and an end that race land in order. */
   saving = /* @__PURE__ */ new Map();
   saves = 0;
@@ -37108,10 +37250,8 @@ var RunRegistry = class {
     return randomBytes(6).toString("hex");
   }
   /**
-   * Starts a run. A blocking one is the CLI process with its streams piped,
-   * as every tool runs the CLI; a detached one gets its own process group
-   * and its streams in files under the state directory, and is left to run
-   * when this process ends.
+   * Starts a run. A blocking one is ended with this server (close); a
+   * detached one is left to run when this process ends.
    */
   async start(o) {
     const id = o.id ?? this.newId();
@@ -37125,8 +37265,10 @@ var RunRegistry = class {
       detached: o.detached,
       startedAt: (/* @__PURE__ */ new Date()).toISOString(),
       state: "running",
-      ...o.outDir ? { outDir: o.outDir } : {}
+      ...o.outDir ? { outDir: o.outDir, resultBefore: await stamp(join2(o.outDir, "result.json")) } : {}
     };
+    if (this.closing)
+      throw new Error("the server is closing; nothing was started");
     const held = { record: record2, progress: [], lines: 0, done: Promise.resolve({ content: [] }) };
     this.held.set(id, held);
     const settle2 = async (r) => {
@@ -37145,32 +37287,27 @@ var RunRegistry = class {
       await o.onEnd?.();
       return record2.raw;
     };
-    if (o.detached) {
-      held.done = this.spawnDetached(o, record2).then(settle2);
-    } else {
-      const control = new AbortController();
-      held.cancel = () => control.abort();
-      held.done = runCli(this.d.bin, o.argv, {
-        ...this.d.defaults,
-        timeoutMs: o.timeoutMs,
-        graceMs: o.graceMs,
-        signal: control.signal,
-        onSpawn: (pid) => {
-          record2.pid = pid;
-        },
-        onStderrLine: (line) => {
-          held.lines += 1;
-          held.progress.push(line);
-          if (held.progress.length > PROGRESS_LINES)
-            held.progress.shift();
-          o.onStderrLine?.(line);
-        }
-      }).then(settle2);
-    }
+    held.done = this.spawn(o, held).then(settle2);
+    if (record2.pid)
+      record2.pidStart = await processStart(record2.pid);
     await this.save(record2);
     return held;
   }
-  spawnDetached(o, record2) {
+  /**
+   * Ends every blocking run this server holds, as the host's cancel does,
+   * and waits for each one's teardown; its grace bounds the wait. Detached
+   * runs go on. No run starts after this.
+   */
+  async close() {
+    this.closing = true;
+    const waited = [...this.held.values()].filter((h) => !h.record.detached && h.record.state === "running");
+    await Promise.allSettled(waited.map(async (h) => {
+      await this.cancel(h.record.id);
+      await h.done;
+    }));
+  }
+  spawn(o, held) {
+    const { record: record2 } = held;
     const stdoutFile = join2(this.recordsDir, `${record2.id}.stdout`);
     const logFile = join2(this.recordsDir, `${record2.id}.log`);
     record2.stdoutFile = stdoutFile;
@@ -37184,14 +37321,24 @@ var RunRegistry = class {
         cwd: defaults.cwd,
         env: { ...process.env, ...defaults.env },
         stdio: ["ignore", out, log],
-        detached: true
+        // On Windows a process group of its own is a console window of its
+        // own, which only a run that outlives this server is given.
+        detached: o.detached || process.platform !== "win32"
       });
     } finally {
       closeSync(out);
       closeSync(log);
     }
-    child.unref();
+    if (o.detached)
+      child.unref();
     record2.pid = child.pid;
+    const narration = o.detached ? void 0 : followLines(logFile, (line) => {
+      held.lines += 1;
+      held.progress.push(line);
+      if (held.progress.length > PROGRESS_LINES)
+        held.progress.shift();
+      o.onStderrLine?.(line);
+    });
     return new Promise((resolveResult) => {
       let ended;
       let dropHardKill = () => {
@@ -37205,21 +37352,22 @@ var RunRegistry = class {
       const timer = o.timeoutMs > 0 ? setTimeout(() => {
         end("timeout");
       }, o.timeoutMs) : void 0;
-      const heldRun = this.held.get(record2.id);
-      if (heldRun)
-        heldRun.cancel = () => end("cancel");
-      timer?.unref();
+      held.cancel = () => end("cancel");
+      if (o.detached)
+        timer?.unref();
       child.on("error", (err) => {
         if (timer)
           clearTimeout(timer);
+        narration?.();
         resolveResult({ code: -1, stdout: "", stderr: "", spawnError: err.message });
       });
       child.on("close", async (code, signal) => {
         if (timer)
           clearTimeout(timer);
         dropHardKill();
-        const stdout = await readFile(stdoutFile, "utf8").catch(() => "");
-        const stderr = await readFile(logFile, "utf8").catch(() => "");
+        narration?.();
+        const stdout = await readFile2(stdoutFile, "utf8").catch(() => "");
+        const stderr = await readFile2(logFile, "utf8").catch(() => "");
         if (ended && (signal || code === null)) {
           resolveResult({
             code: -1,
@@ -37244,8 +37392,10 @@ var RunRegistry = class {
   /**
    * Asks a run to stop: SIGINT to the CLI, so its teardown runs and it
    * writes its envelope; SIGKILL after the grace if it is still there. A run
-   * an earlier server started gets the SIGINT by its process id, and what
-   * became of it is read from its files.
+   * an earlier server started is read from its files first; one still going
+   * gets the SIGINT by its process id, only while that is still the process
+   * the record names, and only once, since a second one ends the CLI before
+   * its teardown is done.
    */
   async cancel(id) {
     const held = this.held.get(id);
@@ -37257,17 +37407,22 @@ var RunRegistry = class {
       }
       return this.status(id);
     }
-    const record2 = await this.load(id);
-    if (!record2)
-      return void 0;
-    if (record2.state === "running" && record2.pid && alive(record2.pid)) {
-      record2.cancelRequested = true;
-      try {
-        process.kill(record2.pid, "SIGINT");
-      } catch {
-      }
-      await this.save(record2);
+    const s = await this.status(id);
+    if (!s || s.record.state !== "running" || s.record.cancelRequested)
+      return s;
+    const { record: record2 } = s;
+    if (!record2.pid || await holderOf(record2) !== "the run") {
+      return {
+        ...s,
+        note: `nothing was signalled: a process with the run's id answers, and this computer cannot tell whether it is still the run. If it is (process ${record2.pid}), the person can end it themselves`
+      };
     }
+    record2.cancelRequested = true;
+    try {
+      process.kill(record2.pid, "SIGINT");
+    } catch {
+    }
+    await this.save(record2);
     return this.status(id);
   }
   /** Waits up to waitMs for the run to leave the running state, then reports it. */
@@ -37296,8 +37451,8 @@ var RunRegistry = class {
   }
   /**
    * A record this process did not write: a run still marked running is
-   * judged by its process and its files. The files win over a living
-   * process id, since an id can be reused.
+   * judged by its files and its process. The files win over a living
+   * process, and a process that took the run's id later is not the run's.
    */
   async refresh(record2) {
     if (record2.state !== "running")
@@ -37320,11 +37475,11 @@ var RunRegistry = class {
       await this.save(record2);
       return { record: record2, progress: await this.logTail(record2) };
     }
-    if (record2.pid && alive(record2.pid)) {
+    if (await holderOf(record2) !== "nobody") {
       return {
         record: record2,
         progress: await this.logTail(record2),
-        note: record2.detached ? "started by an earlier server process; its process still answers" : "started by an earlier server process, which held its output; its process still answers, and when it ends result.json in its output folder is the record"
+        note: "started by an earlier server process; its process still answers"
       };
     }
     record2.state = "lost";
@@ -37343,8 +37498,10 @@ var RunRegistry = class {
       ...record2.outDir ? [join2(record2.outDir, "result.json")] : []
     ];
     for (const file2 of candidates) {
-      const text = await readFile(file2, "utf8").catch(() => "");
+      const text = await readFile2(file2, "utf8").catch(() => "");
       if (text.trim() === "")
+        continue;
+      if (file2 !== record2.stdoutFile && !await isOwnResult(record2, file2))
         continue;
       let env;
       try {
@@ -37362,7 +37519,7 @@ var RunRegistry = class {
     return void 0;
   }
   async logText(record2) {
-    return record2.logFile ? readFile(record2.logFile, "utf8").catch(() => "") : "";
+    return record2.logFile ? readFile2(record2.logFile, "utf8").catch(() => "") : "";
   }
   async logTail(record2) {
     const text = await this.logText(record2);
@@ -37407,7 +37564,7 @@ var RunRegistry = class {
   async load(id) {
     if (!/^[0-9a-f]{12}$/.test(id))
       return void 0;
-    const text = await readFile(join2(this.recordsDir, `${id}.json`), "utf8").catch(() => void 0);
+    const text = await readFile2(join2(this.recordsDir, `${id}.json`), "utf8").catch(() => void 0);
     if (text === void 0)
       return void 0;
     try {
@@ -37433,6 +37590,47 @@ var RunRegistry = class {
     return next;
   }
 };
+async function stamp(file2) {
+  return stat(file2).then((s) => `${s.ino} ${s.size} ${s.mtimeMs}`).catch(() => "");
+}
+async function isOwnResult(record2, file2) {
+  if (record2.resultBefore !== void 0)
+    return await stamp(file2) !== record2.resultBefore;
+  const written = await stat(file2).then((s) => s.mtimeMs, () => 0);
+  return written >= Date.parse(record2.startedAt) - 2e3;
+}
+async function holderOf(record2) {
+  if (!record2.pid || !alive(record2.pid))
+    return "nobody";
+  const now = await processStart(record2.pid);
+  if (record2.pidStart === void 0 || now === void 0)
+    return alive(record2.pid) ? "unknown" : "nobody";
+  return now === record2.pidStart ? "the run" : "nobody";
+}
+function followLines(file2, onLine) {
+  const fd = openSync(file2, "r");
+  const chunk = Buffer.alloc(64 << 10);
+  const decoder = new StringDecoder("utf8");
+  let pending = "";
+  const read = () => {
+    for (let n; (n = readSync(fd, chunk, 0, chunk.length, null)) > 0; ) {
+      const lines = (pending + decoder.write(chunk.subarray(0, n))).split("\n");
+      pending = lines.pop() ?? "";
+      for (const line of lines)
+        if (line.trim())
+          onLine(line);
+    }
+  };
+  let timer = setInterval(read, FOLLOW_MS);
+  return () => {
+    if (!timer)
+      return;
+    clearInterval(timer);
+    timer = void 0;
+    read();
+    closeSync(fd);
+  };
+}
 function alive(pid) {
   try {
     process.kill(pid, 0);
@@ -37481,10 +37679,47 @@ var Driver = class {
   get cwd() {
     return this.defaults.cwd;
   }
+  /** The commands a call waits on now, runs aside. */
+  commands = /* @__PURE__ */ new Set();
+  closing = new AbortController();
+  /** Runs `agentry argv…` and returns what became of it. */
+  async cli(argv, opts = {}) {
+    const o = { ...this.defaults, ...opts };
+    if (o.graceMs)
+      o.signal = o.signal ? AbortSignal.any([o.signal, this.closing.signal]) : this.closing.signal;
+    const command = runCli(this.bin, argv, o);
+    this.commands.add(command);
+    try {
+      return await command;
+    } finally {
+      this.commands.delete(command);
+    }
+  }
   /** Runs `agentry argv…` and returns the envelope or the error. */
   async run(what, argv, opts = {}) {
-    const r = await runCli(this.bin, argv, { ...this.defaults, ...opts });
-    return toToolResult(what, r);
+    return toToolResult(what, await this.cli(argv, opts));
+  }
+  /**
+   * Waits, at most waitMs, for the commands calls wait on: the CLI ends at a
+   * write to a pipe this process no longer holds, in the middle of what it
+   * was changing. One with a teardown (a setup, an agent's start) gets the
+   * interrupt first; a short one finishes.
+   */
+  async closeCommands(waitMs) {
+    this.closing.abort();
+    let late2 = false;
+    let timer;
+    const limit = new Promise((resolve8) => {
+      timer = setTimeout(() => {
+        late2 = true;
+        resolve8();
+      }, waitMs);
+    });
+    while (this.commands.size > 0 && !late2) {
+      await Promise.race([Promise.allSettled(this.commands), limit]);
+      await new Promise((resolve8) => setImmediate(resolve8));
+    }
+    clearTimeout(timer);
   }
 };
 async function guard(name2, fn) {
@@ -37579,8 +37814,8 @@ async function askPerson(server, message) {
   const yes = res.action === "accept" && res.content?.proceed === true;
   return { asked: true, yes };
 }
-function previewText(preview, facts) {
-  return toolText(JSON.stringify({ ...preview, digest: consentDigest(facts) }));
+function previewText(preview, facts, question) {
+  return toolText(JSON.stringify({ ...preview, question, digest: consentDigest({ facts, question }) }));
 }
 var OWN_LIFT = { unsigned: "--allow-unsigned", unscanned: "--allow-unscanned" };
 function acceptable(v) {
@@ -37604,7 +37839,7 @@ function planRefusals(p, verdict) {
   return [{ kind: "attestation", message: p.refusal, ...own2 ? { lift: OWN_LIFT[own2] } : {} }];
 }
 async function confirmed(server, tool, confirm, facts, o) {
-  const digest = consentDigest(facts);
+  const digest = consentDigest({ facts, question: o.ask });
   if (confirm !== digest) {
     return toolText(`${tool}: the confirm digest does not match this preview (${confirm} vs ${digest}). Something changed since the preview was shown (the resolved version, the contract, the signature, the plan, where it lands), or this call differs from the one previewed, or the digest was not taken from a preview of this server. Preview again with exactly this call, show the person what it says, and confirm with the digest that preview returned.`, true);
   }
@@ -37653,8 +37888,9 @@ async function install(d, a) {
     local: a.local ?? "",
     registry: a.registry ?? ""
   };
+  const ask = `Install ${plan.ref} to ${plan.dir} (${plan.target})? Contract: ${canonical(plan.contract)}. Attestation: ${plan.attestation}.${plan.reason ? ` The CLI would ask because: ${plan.reason}.` : ""}`;
   if (a.confirm === void 0) {
-    return previewText({ plan, log: tail(log), unsigned, unscanned, refusals, writes: false }, facts);
+    return previewText({ plan, log: tail(log), unsigned, unscanned, refusals, writes: false }, facts, ask);
   }
   const ok = await confirmed(d.server, "agentry_install", a.confirm, facts, {
     unsigned,
@@ -37662,7 +37898,7 @@ async function install(d, a) {
     unscanned,
     acceptUnscanned: a.acceptUnscanned,
     refusals,
-    ask: `Install ${plan.ref} to ${plan.dir} (${plan.target})? Contract: ${canonical(plan.contract)}. Attestation: ${plan.attestation}.${plan.reason ? ` The CLI would ask because: ${plan.reason}.` : ""}`
+    ask
   });
   if (!isConsent(ok))
     return ok;
@@ -37691,12 +37927,13 @@ async function uninstall(d, a) {
     keptProfiles: plan.keptProfiles ?? [],
     consentRecord: plan.consentRecord
   };
+  const ask = `Remove ${plan.ref} from this machine? Installs: ${plan.installs.join(", ") || "none"}. Profiles (keys, servers): ${plan.profiles.join(", ") || "none"}.`;
   if (a.confirm === void 0) {
-    return previewText({ plan, log: tail(log), writes: false }, facts);
+    return previewText({ plan, log: tail(log), writes: false }, facts, ask);
   }
   const ok = await confirmed(d.server, "agentry_uninstall", a.confirm, facts, {
     unsigned: false,
-    ask: `Remove ${plan.ref} from this machine? Installs: ${plan.installs.join(", ") || "none"}. Profiles (keys, servers): ${plan.profiles.join(", ") || "none"}.`
+    ask
   });
   if (!isConsent(ok))
     return ok;
@@ -37748,6 +37985,9 @@ function onRunhost(d, argv, on2, arg = "on") {
     throw new ArgumentError("this agentry CLI runs no persistent agent on a runhost; update the CLI to v0.7.14 or later");
   return [...argv, "--on", on2];
 }
+function computerOf(on2) {
+  return on2 === void 0 ? "this computer" : `the runhost ${on2}`;
+}
 function agentRelease(ref) {
   const v = value("ref", ref);
   const at = v.indexOf("@");
@@ -37765,6 +38005,14 @@ function needsAgents(d, tool) {
 }
 async function agentList(d, a = {}) {
   return needsAgents(d, "agentry_agent_list") ?? d.run("agentry_agent_list", onRunhost(d, ["agent", "list", "--json"], a.on));
+}
+async function agentMessengers(d, a) {
+  const refused = needsAgents(d, "agentry_agent_messengers");
+  if (refused)
+    return refused;
+  if (!d.features.agentMessengers)
+    return toolText("agentry_agent_messengers: this agentry CLI has no messengers for a persistent agent (no `agent messenger list`). Update the CLI (https://secureagentry.net/download); the server never updates it for you.", true);
+  return d.run("agentry_agent_messengers", onRunhost(d, ["agent", "messenger", "list", agentName(a.name), "--json"], a.on));
 }
 async function agentShow(d, a) {
   const refused = needsAgents(d, "agentry_agent_show");
@@ -37807,24 +38055,38 @@ async function agentStart(d, a) {
     tool: "agentry_agent_start",
     agent: env.result.agent,
     needsAgreement: env.result.needsAgreement,
-    policy: a.policy ?? ""
+    policy: a.policy ?? "",
+    computer: computerOf(a.on)
   };
+  const ask = `Start the ${env.result.agent} agent on ${facts.computer}? It would be given, for the first time there: ` + env.result.needsAgreement.map((e) => e.line).join(" ");
   if (a.confirm === void 0) {
     return previewText({
       agent: env.result.agent,
+      computer: facts.computer,
       needsAgreement: env.result.needsAgreement,
       log: tail(env.log),
       writes: false,
-      note: (a.on === void 0 ? "The agent would be given these for the first time on this computer. " : `The agent would be given these for the first time on runhost ${a.on}. `) + "Show the person each line; start it with `confirm` set to this digest only once they agree."
-    }, facts);
+      note: `The agent would be given these for the first time on ${facts.computer}. Show the person each line; start it with \`confirm\` set to this digest only once they agree.`
+    }, facts, ask);
   }
   const ok = await confirmed(d.server, "agentry_agent_start", a.confirm, facts, {
     unsigned: false,
-    ask: `Start the ${env.result.agent} agent? It would be given, for the first time on ${a.on === void 0 ? "this computer" : `runhost ${a.on}`}: ` + env.result.needsAgreement.map((e) => e.line).join(" ")
+    ask
   });
   if (!isConsent(ok))
     return ok;
   return d.run("agentry_agent_start", consentedArgv(argv, ok), opts);
+}
+function reachNote(id) {
+  switch (id) {
+    case "unreviewed":
+      return "This is Without AI Review: AI Review reads none of what the agent's web tools, browser and fetch bring back, so a page or response that tries to steer the agent reaches it. The person decides this one themselves; do not switch it on to make a browser or fetch start. ";
+    case "browser":
+      return "The browser runs only with Without AI Review on for this agent; with it off the agent will not start. Limit its sites with agentry_agent_sites. ";
+    case "fetch":
+      return "Limit the hosts it reaches with agentry_agent_sites. Its responses are read by AI Review unless Without AI Review is on. ";
+  }
+  return "";
 }
 function desktopNote(kind) {
   switch (kind) {
@@ -37869,23 +38131,26 @@ async function agentGrant(d, a) {
       line: entry.line
     },
     agreed: st.config?.consented?.[entry.id] ?? "",
-    on: a.on
+    on: a.on,
+    computer: computerOf(a.runhost)
   };
   const running = st.state === "running";
+  const ask = a.on ? `Give the ${st.agent} agent on ${facts.computer} this? ${entry.line}` : `Take ${entry.name} (${entry.id}) away from the ${st.agent} agent on ${facts.computer}?`;
   if (a.confirm === void 0) {
     return previewText({
       agent: st.agent,
+      computer: facts.computer,
       entry: facts.entry,
       currentlyOn: entry.on,
       on: a.on,
       running,
       writes: false,
-      note: (a.on ? `Switching it on gives the agent: ${entry.line} ` + desktopNote(entry.kind) : "Switching it off takes it away. ") + (running ? "The running agent restarts with the change at its next turn and continues the conversation. " : "") + "Show the person this; confirm with this digest only once they agree."
-    }, facts);
+      note: `This is the agent on ${facts.computer}. ` + (a.on ? `Switching it on gives the agent: ${entry.line} ` + desktopNote(entry.kind) + reachNote(entry.id) : "Switching it off takes it away. ") + (running ? "The running agent restarts with the change at its next turn and continues the conversation. " : "") + "Show the person this; confirm with this digest only once they agree."
+    }, facts, ask);
   }
   const ok = await confirmed(d.server, "agentry_agent_grant", a.confirm, facts, {
     unsigned: false,
-    ask: a.on ? `Give the ${st.agent} agent this? ${entry.line}` : `Take ${entry.name} (${entry.id}) away from the ${st.agent} agent?`
+    ask
   });
   if (!isConsent(ok))
     return ok;
@@ -37914,7 +38179,7 @@ async function agentModel(d, a) {
     throw new ArgumentError(`on ${JSON.stringify(a.on)} is not a runhost's name (see agentry_runhost_list)`);
   if (a.on !== void 0 && !d.features.agentRunhostModels)
     return toolText("agentry_agent_model: this agentry CLI cannot move an agent on a runhost to one of the runhost's saved models (no `agent configure --on --model`). Update the CLI to v0.7.39 or later (https://secureagentry.net/download); the server never updates it for you.", true);
-  const where = a.on !== void 0 ? `the runhost ${a.on}` : "this computer";
+  const computer = computerOf(a.on);
   const shown = await d.run("agentry_agent_model (show)", onRunhost(d, ["agent", "show", name2, "--json"], a.on));
   const env = envelopeOf(shown);
   if (!env || env.exitClass !== "ok")
@@ -37946,38 +38211,105 @@ async function agentModel(d, a) {
     const found = all.find((m) => m.id === ref) ?? all.find((m) => m.name.toLowerCase() === ref.toLowerCase());
     if (!found) {
       const names = all.map((m) => m.name).join(", ") || "none";
-      return toolText(`agentry_agent_model: there is no saved model ${JSON.stringify(ref)} on ${where}; ${a.on !== void 0 ? "it holds" : "its saved models"}: ${names} (or ${FOLLOW_DEFAULT} to follow the default).` + (a.on !== void 0 ? ` Making another available there stays in a terminal: agentry runhost model ${a.on} --add <saved model>.` : ""), true);
+      return toolText(`agentry_agent_model: there is no saved model ${JSON.stringify(ref)} on ${computer}; ${a.on !== void 0 ? "it holds" : "its saved models"}: ${names} (or ${FOLLOW_DEFAULT} to follow the default).` + (a.on !== void 0 ? ` Making another available there stays in a terminal: agentry runhost model ${a.on} --add <saved model>.` : ""), true);
     }
     to = { id: found.id, name: found.name, model: `${found.provider}/${found.model}` };
   }
   const facts = {
     tool: "agentry_agent_model",
     agent: st.agent,
-    on: a.on ?? "",
+    computer,
     from: st.model?.followsDefault ? FOLLOW_DEFAULT : st.model?.savedModel?.id ?? "",
     to: to?.id ?? FOLLOW_DEFAULT
   };
   const running = st.state === "running";
   const toWords = to ? `${to.name} (${to.model})` : "the default";
+  const ask = `Move the ${st.agent} agent on ${computer} to ${toWords}?`;
   if (a.confirm === void 0) {
     return previewText({
       agent: st.agent,
+      computer,
       ...a.on !== void 0 ? { on: a.on } : {},
       model: st.model ?? null,
       from: modelWords(st.model),
       to: to ? { savedModel: { id: to.id, name: to.name }, model: to.model } : { followsDefault: true },
       running,
       writes: false,
-      note: `The agent would run on ${toWords}` + (to ? "" : ", following it when the default changes") + (a.on !== void 0 ? `, on the runhost ${a.on}, one the runhost holds` : "") + ". " + (running ? "The running agent takes it at its next turn without a stop, and is told; on another harness its new conversation carries the last exchange. " : "The agent takes it when it next starts. ") + "Its turns are paid with that model's provider" + (a.on !== void 0 ? ", with the credential the runhost keeps for it" : "") + `. A turn on a saved model ${a.on !== void 0 ? "the runhost no longer holds" : "the computer no longer has"} fails, and never runs on another. Show the person this; confirm with this digest only once they agree.`
-    }, facts);
+      note: `The agent on ${computer} would run on ${toWords}` + (to ? "" : ", following it when the default changes") + (a.on !== void 0 ? ", a model the runhost holds" : "") + ". " + (running ? "The running agent takes it at its next turn without a stop, and is told; on another harness its new conversation carries the last exchange. " : "The agent takes it when it next starts. ") + "Its turns are paid with that model's provider" + (a.on !== void 0 ? ", with the credential the runhost keeps for it" : "") + `. A turn on a saved model ${a.on !== void 0 ? "the runhost no longer holds" : "the computer no longer has"} fails, and never runs on another. Show the person this; confirm with this digest only once they agree.`
+    }, facts, ask);
   }
   const ok = await confirmed(d.server, "agentry_agent_model", a.confirm, facts, {
     unsigned: false,
-    ask: `Move the ${st.agent} agent${a.on !== void 0 ? ` on the runhost ${a.on}` : ""} to ${toWords}?`
+    ask
   });
   if (!isConsent(ok))
     return ok;
   return d.run("agentry_agent_model", onRunhost(d, ["agent", "configure", name2, "--model", to?.id ?? FOLLOW_DEFAULT, "--json"], a.on));
+}
+var SITED_ENTRIES = { browser: "browser-site", fetch: "fetch-site" };
+async function agentSites(d, a) {
+  const refused = needsAgents(d, "agentry_agent_sites");
+  if (refused)
+    return refused;
+  if (!d.features.agentSiteLists)
+    return toolText("agentry_agent_sites: this agentry CLI cannot limit a persistent agent's browser or fetch to hosts (no `agent configure --browser-site`). Update the CLI (https://secureagentry.net/download); the server never updates it for you.", true);
+  const name2 = agentName(a.name);
+  const id = value("entry", a.entry);
+  const flagName = SITED_ENTRIES[id];
+  if (!flagName)
+    throw new ArgumentError(`entry ${JSON.stringify(id)} is not \`browser\` or \`fetch\``);
+  const hosts = (label, list) => (list ?? []).map((h) => value(label, h));
+  const add = hosts("add", a.add);
+  const remove = hosts("remove", a.remove);
+  if (add.length + remove.length === 0)
+    throw new ArgumentError("add or remove must name at least one host");
+  const shown = await d.run("agentry_agent_sites (show)", onRunhost(d, ["agent", "show", name2, "--json"], a.runhost, "runhost"));
+  const env = envelopeOf(shown);
+  if (!env || env.exitClass !== "ok")
+    return { ...shown, isError: true };
+  const st = env.result;
+  if (st.desktopOnly)
+    return toolText(`agentry_agent_sites: the ${name2} agent runs only in Agentry Desktop.`, true);
+  const entry = st.roster?.find((e) => e.id === id);
+  if (!entry || !entry.sited)
+    return toolText(`agentry_agent_sites: the ${name2} agent has no ${id} to limit: it declares no ${id}, or this is the Coding agent, whose ${id} is its own grant.`, true);
+  const current = entry.sites ?? [];
+  const facts = {
+    tool: "agentry_agent_sites",
+    agent: st.agent,
+    entry: { id: entry.id, line: entry.line },
+    sites: current,
+    add,
+    remove,
+    agreed: st.config?.consented?.[entry.id] ?? "",
+    computer: computerOf(a.runhost)
+  };
+  const ask = `Change the hosts the ${id} of the ${st.agent} agent on ${facts.computer} reaches (add ${add.join(", ") || "none"}; remove ${remove.join(", ") || "none"})?`;
+  if (a.confirm === void 0) {
+    return previewText({
+      agent: st.agent,
+      computer: facts.computer,
+      entry: { id: entry.id, name: entry.name, line: entry.line, on: entry.on },
+      sites: current,
+      add,
+      remove,
+      writes: false,
+      note: `This is the agent on ${facts.computer}. ` + (current.length === 0 ? `Today the ${id} reaches any public address. ` : `Today the ${id} reaches only ${current.join(", ")}. `) + "Hosts are names such as api.example.com, or *.example.com for a host and its subdomains; never a scheme, a port, a path or an address. Removing hosts narrows the list and asks nothing; adding a host to a list, or emptying the list (which reaches any public address again), asks the person to agree again, and the confirm agrees for them only after they have. Show the person this; confirm with this digest only once they agree."
+    }, facts, ask);
+  }
+  const ok = await confirmed(d.server, "agentry_agent_sites", a.confirm, facts, {
+    unsigned: false,
+    ask
+  });
+  if (!isConsent(ok))
+    return ok;
+  const argv = ["agent", "configure", name2];
+  for (const h of add)
+    argv.push(`--${flagName}`, h);
+  for (const h of remove)
+    argv.push(`--no-${flagName}`, h);
+  argv.push("--json");
+  return d.run("agentry_agent_sites", consentedArgv(onRunhost(d, argv, a.runhost, "runhost"), ok));
 }
 async function agentSend(d, a) {
   const refused = needsAgents(d, "agentry_agent_send");
@@ -38337,6 +38669,7 @@ async function agentCompact(d, a) {
   if (st.state !== "running")
     return toolText(`agentry_agent_compact: the ${name2} agent is ${st.state}; a compaction needs it running (agentry_agent_start).`, true);
   const facts = { tool: "agentry_agent_compact", agent: st.agent, spends: COMPACT_SPENDS };
+  const ask = `Compact the ${st.agent} agent's conversation now? ${COMPACT_SPENDS}`;
   if (a.confirm === void 0) {
     return previewText({
       agent: st.agent,
@@ -38344,11 +38677,11 @@ async function agentCompact(d, a) {
       writes: true,
       spends: COMPACT_SPENDS,
       note: "On a harness that summarises its own conversation (the Agentry harness, Codex, Copilot CLI), the harness replaces the conversation with a summary of it in one request that calls no tool, and the Assistant then saves what the summary holds to its memory. On any other harness the agent writes a short handoff (the Assistant first saves what this conversation produced to its memory) and goes on in a fresh conversation that opens with it. A message sent meanwhile waits for it. Show the person this; confirm with this digest only once they agree."
-    }, facts);
+    }, facts, ask);
   }
   const ok = await confirmed(d.server, "agentry_agent_compact", a.confirm, facts, {
     unsigned: false,
-    ask: `Compact the ${st.agent} agent's conversation now? ${COMPACT_SPENDS}`
+    ask
   });
   if (!isConsent(ok))
     return ok;
@@ -38434,6 +38767,8 @@ agentry_agent_install: ${rel.ns}/${rel.name} is installed already. This CLI prev
       installedDigest: installed?.digest ?? null
     } : {}
   };
+  const pinWords = subagents.map((s) => ap ? `${s.ref}${s.version ? `@${s.version}` : " (resolves to no version)"}` : s.ref).join(", ");
+  const ask = (installed ? `Update the persistent agent ${plan.ref} (installed: ${installed.version})? ` : `Install ${plan.ref} as a persistent agent? `) + `It may: ${canonical(declared.persistent)}. Knowledge it ships: ${declared.knowledge.join(", ") || "none"}. Subagents: ${pinWords || "none"}. Persona: ${persona?.name ?? "not shown"}. Attestation: ${plan.attestation}.`;
   if (a.confirm === void 0) {
     const pinNote = ap ? "Each subagent shows the version it would be pinned to until the agent is updated, what that version's contract reaches and its digest, or why it resolves to no version it can run. " : "The version each subagent is pinned to, and what its contract reaches, are resolved by the CLI while it installs and come back in the result. ";
     const updateNote = installed ? `This updates the installed ${installed.version}: show what the update widens (diff) and the pins it replaces (installedAgent.subagents); ` + (d.features.runningUpdates ? "if the agent runs, it takes the update at its next turn and its conversation continues. " : "stop the agent first if it runs. ") : "The agent is enabled and left stopped; start it with agentry_agent_start. ";
@@ -38455,13 +38790,12 @@ agentry_agent_install: ${rel.ns}/${rel.name} is installed already. This CLI prev
       log: tail(log),
       writes: false,
       note: "Show the person the persistent capabilities (what the agent may do beyond a run), the persona, the knowledge it ships and each subagent with the reason it gives; a subagent runs as a QuickAgent of its own under its own contract. " + (persona === null && !ap ? "The persona could not be read for this version; the CLI shows it only while installing. " : "") + pinNote + updateNote + "Confirm with this digest only once the person agrees."
-    }, facts);
+    }, facts, ask);
   }
-  const pinWords = subagents.map((s) => ap ? `${s.ref}${s.version ? `@${s.version}` : " (resolves to no version)"}` : s.ref).join(", ");
   const ok = await confirmed(d.server, "agentry_agent_install", a.confirm, facts, {
     unsigned: false,
     refusals,
-    ask: (installed ? `Update the persistent agent ${plan.ref} (installed: ${installed.version})? ` : `Install ${plan.ref} as a persistent agent? `) + `It may: ${canonical(declared.persistent)}. Knowledge it ships: ${declared.knowledge.join(", ") || "none"}. Subagents: ${pinWords || "none"}. Persona: ${persona?.name ?? "not shown"}. Attestation: ${plan.attestation}.`
+    ask
   });
   if (!isConsent(ok))
     return ok;
@@ -38514,6 +38848,7 @@ async function agentUninstall(d, a) {
     "everything the person chose for it",
     "the files in its share folder"
   ];
+  const ask = removeData ? `${running ? "Stop and u" : "U"}ninstall ${ref} and wipe its conversation, its files and everything you chose for it? The files in its share folder are kept.` : `${running ? "Stop and u" : "U"}ninstall ${ref}? Its conversation and files are kept; installing it again takes them up.`;
   if (a.confirm === void 0) {
     return previewText({
       agent: st.agent,
@@ -38526,14 +38861,14 @@ async function agentUninstall(d, a) {
       running,
       writes: false,
       note: (running ? "The agent is running: the uninstall stops it first. " : "") + (removeData ? `This also wipes the agent's conversation and files, which cannot be undone. Show the person this; confirm with this digest and \`confirmRef\` set to ${ref}, only once they agree and have typed or approved that reference.` : `The conversation and files are kept: installing ${ref} again takes them up. Show the person this; confirm with this digest only once they agree.`)
-    }, facts);
+    }, facts, ask);
   }
   if (removeData && a.confirmRef !== ref) {
     return toolText(`agentry_agent_uninstall: removing the data needs \`confirmRef\` set to the agent's reference, ${ref}, as the person confirmed it; nothing was removed.`, true);
   }
   const ok = await confirmed(d.server, "agentry_agent_uninstall", a.confirm, facts, {
     unsigned: false,
-    ask: removeData ? `${running ? "Stop and u" : "U"}ninstall ${ref} and wipe its conversation, its files and everything you chose for it? The files in its share folder are kept.` : `${running ? "Stop and u" : "U"}ninstall ${ref}? Its conversation and files are kept; installing it again takes them up.`
+    ask
   });
   if (!isConsent(ok))
     return ok;
@@ -38745,6 +39080,11 @@ function registerAgentTools(d) {
     },
     annotations: { readOnlyHint: true, openWorldHint: false }
   }, (a) => guard("agentry_agent_show", () => agentShow(d, a)));
+  registerTool(d.server, "agentry_agent_messengers", {
+    description: "List the messengers a persistent agent is reached on (`agentry agent messenger list <name> --json`): for each, its `kind` and `title` (Telegram, Discord, Slack, Matrix and, with CLI v0.7.76 or later, Signal, Google Chat, Teams and SMS), the `account` and `name` of the bot or account the person made on that service, its `server` where the kind has one, whether it is switched `on`, whether a person is `paired` (and `pairedAt`) or a pairing code is taken (`pairing`, until `pairingUntil`), its `connection` while the agent runs (connecting, connected, or why not; empty while the agent is stopped), `refused` when the runner policy does not let it run, and its roster `entry` (`messenger:<kind>`, which agentry_agent_grant switches). No credential is ever in it. Adding a messenger, pairing an account, testing one and removing one take a credential, a code the person sends from their own account or a message sent to them, so they stay in a terminal or the desktop: `agentry agent messenger add|pair|test|remove`. Needs a CLI with `agent messenger list`.",
+    inputSchema: { name, on },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  }, (a) => guard("agentry_agent_messengers", () => agentMessengers(d, a)));
   registerTool(d.server, "agentry_agent_install", {
     description: "Install or update a persistent QuickAgent from a registry as a persistent agent (`agentry agent install <ns/name> --json`), in two calls. Without `confirm`: a preview from `agentry agent install --plan --json` of the resolved version and its archive digest, the attestation verdict and the capability contract: `persistent` (what the agent may do beyond a run: its clock, memory, skills, stored secrets, mail, coding toolchain, web, helper tools and the rest), the `knowledge` packs it ships, that version's persona (name, file, whether the person may replace its text), and each of its `subagents` with the reason it gives, pinned to the version the install would pin, with what that version reaches and its digest, or why it resolves to none. For an agent already installed, `installedAgent` is its installed release with its pins and `diff` what the update widens. Any refusal (a running agent's among them) comes with a `digest`; nothing is written. Show the person all of it and only when they agree call again with `confirm` set to that digest: the server plans again, refuses if anything changed (a pin included), and installs the version the preview named. The agent is enabled and left stopped; agentry_agent_start starts it. A release that is unsigned or unscanned, declares files or a target host, or is not persistent is refused. A running agent takes an update at its next turn, its conversation continuing (CLI v0.7.19 or later; an older CLI refuses it while it runs). A CLI older than v0.7.8 is previewed from `agentry install --plan` and `agentry info`, without the pins, and an update stays at its terminal.",
     inputSchema: {
@@ -38833,7 +39173,7 @@ function registerAgentTools(d) {
     inputSchema: {
       name,
       runhost: on,
-      entry: external_exports.string().describe("The roster entry's id, as agentry_agent_show lists it: `share`, `knowledge:<pack>`, `server:<id>` (the person's or an offered one) and an offered server's `server:<id>:writes`, `skill:<name>`, `secret:<NAME>`, a registry agent's subagent `subagent:<ns>/<name>` and its `subagent:<ns>/<name>:ask` switch (which asks the person before each run), the Assistant's `heartbeat`, `meetings` (which needs `heartbeat` on first) and `calendar:<name>` (a calendar feed), an agent's applications on the person's computer `desktop:<id>` (any application's id, such as `desktop:blender` or `desktop:my-cad`), their code agreement `desktop:<id>:exec` and `desktop:computer` (computer use; CLI v0.7.34 or later), and the Coding agent's `account:<host>`, `commands`, `egress`, `browser`, `dependency-scan`, `devhost` and `port:<name>`."),
+      entry: external_exports.string().describe("The roster entry's id, as agentry_agent_show lists it: `share`, `knowledge:<pack>`, `server:<id>` (the person's or an offered one) and an offered server's `server:<id>:writes`, `skill:<name>`, `secret:<NAME>`, `messenger:<kind>` (a messenger the person added in a terminal; agentry_agent_messengers lists them), a registry agent's subagent `subagent:<ns>/<name>` and its `subagent:<ns>/<name>:ask` switch (which asks the person before each run), the Assistant's `heartbeat`, `meetings` (which needs `heartbeat` on first) and `calendar:<name>` (a calendar feed), an agent's applications on the person's computer `desktop:<id>` (any application's id, such as `desktop:blender` or `desktop:my-cad`), their code agreement `desktop:<id>:exec` and `desktop:computer` (computer use; CLI v0.7.34 or later), an agent's `web`, `browser` and `fetch` (off until the person agrees; the browser and fetch reach public websites and addresses only, from a list the person sets with agentry_agent_sites) and `unreviewed` (Without AI Review: what the web tools, browser and fetch bring back reaches the agent unread by AI Review, and the browser runs only with it on; show the person its sentence in full and never switch it on unasked), and the Coding agent's `account:<host>`, `commands`, `egress`, `browser`, `dependency-scan`, `devhost` and `port:<name>`."),
       on: external_exports.boolean().describe("true switches it on, false off."),
       confirm: external_exports.string().optional().describe("The `digest` a preview of this exact call returned. Omit to preview.")
     },
@@ -38844,6 +39184,23 @@ function registerAgentTools(d) {
       openWorldHint: false
     }
   }, (a) => guard("agentry_agent_grant", () => agentGrant(d, a)));
+  registerTool(d.server, "agentry_agent_sites", {
+    description: "Limit a persistent agent's browser or fetch to the hosts the person lists, or take hosts off the list (`agentry agent configure <name> --browser-site|--fetch-site <host> --json`), in two calls. A browser or a fetch with no list reaches any public address. Without `confirm`: the entry, the sentence the person agreed to, its list now and the change asked for, with a `digest`; nothing changes. Show the person the list before and after and only when they agree call again with `confirm` set to that digest. A host is a name such as api.example.com, or `*.example.com` for a host and its subdomains. Removing a host narrows the list; adding one to a list, or emptying it, widens what the agent reaches, so it asks the person's agreement again. Switching the browser or fetch on or off, and Without AI Review, are agentry_agent_grant's. A list is the person's own setting and never part of an agent's release.",
+    inputSchema: {
+      name,
+      runhost: on,
+      entry: external_exports.enum(["browser", "fetch"]).describe("Which entry's list: `browser` or `fetch`."),
+      add: external_exports.array(external_exports.string()).max(64).optional().describe("Hosts to add: api.example.com or *.example.com."),
+      remove: external_exports.array(external_exports.string()).max(64).optional().describe("Hosts to take off the list."),
+      confirm: external_exports.string().optional().describe("The `digest` a preview of this exact call returned. Omit to preview.")
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    }
+  }, (a) => guard("agentry_agent_sites", () => agentSites(d, a)));
   registerTool(d.server, "agentry_agent_model", {
     description: "Move a persistent agent to another of this computer's saved models (`agentry agent configure <name> --model <model> --json`), in two calls. With `on`, a remote runhost's name, the agent is the one on that runhost and `model` names one of the saved models the runhost holds (agentry_models_list with `on` lists them; CLI v0.7.39 or later): a model it does not hold is refused by name before anything is asked, with what it does hold, and making one available there stays in a terminal (`agentry runhost model <runhost> --add <saved model>`). Without `confirm`: a preview of the model it runs on now (the one it names, or the default it follows), the one it would move to, whether it is running, and a `digest`; nothing changes. Show the person both and only when they agree call again with `confirm` set to that digest. A running agent takes the new model at its next turn without a stop, and is told; on another harness its new conversation carries the last exchange. `default` has it follow the default. agentry_models_list names the saved models. A turn on a saved model the computer no longer has fails and never runs on another. The agent's other settings stay in a terminal or the desktop. If the person's managed settings lock the model (agentry_managed_show lists what is locked), the CLI refuses the move and its sentence comes back unchanged: show it as it is, in no words of this server's own. Needs CLI v0.7.39 or later.",
     inputSchema: {
@@ -39365,6 +39722,7 @@ function commonFlags(argv, a, mode) {
   flag(argv, "voice-file", a.voiceFile);
   flag(argv, "adapter", a.adapter);
   flag(argv, "model", a.model);
+  flag(argv, "overseer", a.overseer);
   flag(argv, "policy", a.policy);
   flag(argv, "registry", a.registry);
   for (const f of a.files ?? [])
@@ -39386,6 +39744,13 @@ function modelWords2(p) {
   const credits = [...h.agent?.env ?? [], ...h.host?.env ?? []].some((e) => e.fromInference);
   const paid = credits ? "paid with your Agentry credits" : h.modelSignIn ? `spends your ${h.modelSignIn.provider ?? "model"} plan through its sign-in` : "paid with the provider key the runner policy names";
   return `Model: ${named}, ${paid}.`;
+}
+function overseerWords(a) {
+  if (a.overseer === void 0)
+    return "";
+  if (a.overseer.trim().toLowerCase() === "off")
+    return "The run has no overseer.";
+  return `A second model, the saved model ${JSON.stringify(a.overseer)}, is the run's overseer: it reads the whole run (the task, what the model says and what the tools return) and advises the run's model, so all of it goes to that model's provider, and its requests count in the run's cost and its limit. It never ends the run or answers a permission.`;
 }
 function runhostModelWords(a) {
   if (a.on === void 0 || a.model === void 0)
@@ -39458,6 +39823,7 @@ function runFacts(p, a, timeoutSeconds, refusals) {
     maxTurns: a.maxTurns ?? null,
     maxCost: a.maxCost ?? null,
     model: a.model ?? "",
+    overseer: a.overseer ?? "",
     registry: a.registry ?? "",
     inputFile: a.inputFile ?? "",
     out: a.out ?? "",
@@ -39485,6 +39851,8 @@ async function runConsent(d, a, mode, tool) {
     throw new ArgumentError("give reportTheme or reportDesign, not both");
   if (a.model !== void 0 && !d.features.savedModels)
     throw new ArgumentError("this agentry CLI has no run --model; update the CLI to v0.7.39 or later to choose a saved model, or leave model out");
+  if (a.overseer !== void 0 && !d.features.overseer)
+    throw new ArgumentError("this agentry CLI has no run --overseer; update the CLI to choose an overseer for a run, or leave overseer out");
   deliveryFlags([], a);
   checkOn(d, a, mode);
   const planArgv = ["run", ...target(a), "--plan", "--json"];
@@ -39553,6 +39921,7 @@ async function runConsent(d, a, mode, tool) {
     readiness: ready,
     summary
   };
+  const ask = `${mode === "interactive" ? "Start a session with" : "Run"} ${plan.ref}${a.on !== void 0 ? ` on the remote runhost ${a.on}` : ""} (${plan.mode}${mode === "interactive" ? "" : `, up to ${timeoutSeconds}s`})? Contract: ${canonical(plan.contract)}. ${a.model !== void 0 ? `${modelWords2(plan)} ` : ""}${overseerWords(a) ? `${overseerWords(a)} ` : ""}${runhostModelWords(a) ? `${runhostModelWords(a)} ` : ""}${a.deliverTo !== void 0 ? `Copies its deliverables to ${a.deliverTo}. ` : ""}${sends.destinations.length ? `Sends its result and deliverables to ${sends.destinations.join(", ")}. ` : ""}${secrets.length ? `Signs in with: ${secrets.map(describeSignIn).join("; ")}. ` : ""}Attestation: ${plan.attestation}.${plan.reason ? ` The CLI would ask because: ${plan.reason}.` : ""} ` + readinessWords(ready).join(" ");
   if (a.confirm === void 0) {
     return previewText({
       summary,
@@ -39567,7 +39936,7 @@ async function runConsent(d, a, mode, tool) {
       plan,
       log: tail(log),
       writes: false
-    }, facts);
+    }, facts, ask);
   }
   const ok = await confirmed(d.server, tool, a.confirm, facts, {
     unsigned,
@@ -39575,7 +39944,7 @@ async function runConsent(d, a, mode, tool) {
     unscanned,
     acceptUnscanned: a.acceptUnscanned,
     refusals,
-    ask: `${mode === "interactive" ? "Start a session with" : "Run"} ${plan.ref}${a.on !== void 0 ? ` on the remote runhost ${a.on}` : ""} (${plan.mode}${mode === "interactive" ? "" : `, up to ${timeoutSeconds}s`})? Contract: ${canonical(plan.contract)}. ${a.model !== void 0 ? `${modelWords2(plan)} ` : ""}${runhostModelWords(a) ? `${runhostModelWords(a)} ` : ""}${a.deliverTo !== void 0 ? `Copies its deliverables to ${a.deliverTo}. ` : ""}${sends.destinations.length ? `Sends its result and deliverables to ${sends.destinations.join(", ")}. ` : ""}${secrets.length ? `Signs in with: ${secrets.map(describeSignIn).join("; ")}. ` : ""}Attestation: ${plan.attestation}.${plan.reason ? ` The CLI would ask because: ${plan.reason}.` : ""} ` + readinessWords(ready).join(" ")
+    ask
   });
   if (!isConsent(ok))
     return ok;
@@ -39923,6 +40292,7 @@ async function execute(d, tool, a, argv, paths, extra, sourceFacts = {}) {
   };
   const summary = operationSummary(tool, a, paths, sourceFacts, ready);
   const facts = { ...operation, readiness: ready, summary };
+  const ask = `Execute ${tool}? Inputs: ${paths.join(", ") || "text in the operation"}.${sourceFacts.fetches?.length ? ` Fetched first: ${sourceFacts.fetches.map((f) => f.address).join(", ")}.` : ""} Output: ${a.out}. Budget: ${a.timeoutSeconds}s. Model and review/search charges may apply. ${readinessWords(ready).join(" ")}`;
   if (a.confirm === void 0)
     return previewText({
       summary,
@@ -39930,10 +40300,10 @@ async function execute(d, tool, a, argv, paths, extra, sourceFacts = {}) {
       operation,
       writes: false,
       note: "Operation preview, not a compiled CLI run plan. The CLI's embedded built-in runs with the named inputs and policy, uses the person's model and review keys, and can incur model/search charges. Review the input paths, web choice, output and budgets before confirming."
-    }, facts);
+    }, facts, ask);
   const consent = await confirmed(d.server, tool, a.confirm, facts, {
     unsigned: false,
-    ask: `Execute ${tool}? Inputs: ${paths.join(", ") || "text in the operation"}.${sourceFacts.fetches?.length ? ` Fetched first: ${sourceFacts.fetches.map((f) => f.address).join(", ")}.` : ""} Output: ${a.out}. Budget: ${a.timeoutSeconds}s. Model and review/search charges may apply. ${readinessWords(ready).join(" ")}`
+    ask
   });
   if (!isConsent(consent))
     return consent;
@@ -40032,7 +40402,7 @@ function registerAuthorTools(d) {
     annotations: writes
   }, (a, extra) => guard("agentry_review", () => execute(d, "agentry_review", a, ["review", value("dir", a.dir), "--json"], [a.dir], extra)));
   registerTool(d.server, "agentry_knowledge_build", {
-    description: "Create or extend a Knowledge pack with agentry knowledge create/add --output-format json (the Creator). Two calls: operation preview (summary in words, readiness from `agentry doctor`, digest) and confirm; a build that ends in a failure class is a tool error carrying the envelope. Sources are files, git repositories (repos, https with @ref), file addresses (urls), a brief file, or any mix; the CLI fetches each repository or address before the run, through a proxy to its host alone, and the preview lists them. The explicit web choice is shown before the model runs. Returns the build report, the sources it fetched, and receipts. A private repository's token is the one a terminal build saved for its host in the system keychain; the server never takes one. Account upload/export/delete stay in a terminal.",
+    description: "Create or extend a Knowledge pack with agentry knowledge create/add --output-format json (the Creator). Two calls: operation preview (summary in words, readiness from `agentry doctor`, digest) and confirm; a build that ends in a failure class is a tool error carrying the envelope. Sources are files, git repositories (repos, https with @ref), file addresses (urls), a brief file, or any mix; the CLI fetches each repository or address before the run, through a proxy to its host alone, and the preview lists them. The explicit web choice is shown before the model runs. Returns the build report, the sources it fetched, and receipts. An add whose sources say nothing the pack does not hold already succeeds with an empty `written` and `knowledge.nothingNew`, the Creator's one line of why (CLI 0.7.78 or later; an older one ends it as a failure). A private repository's token is the one a terminal build saved for its host in the system keychain; the server never takes one. Account upload/export/delete stay in a terminal.",
     inputSchema: {
       ...common,
       timeoutSeconds: common.timeoutSeconds.default(3600),
@@ -40180,7 +40550,7 @@ function registerAuthorTools(d) {
 
 // dist/tools/deliver.js
 import { createHash as createHash3 } from "node:crypto";
-import { lstat as lstat3, readFile as readFile2 } from "node:fs/promises";
+import { lstat as lstat3, readFile as readFile3 } from "node:fs/promises";
 import { join as join7, resolve as resolve5 } from "node:path";
 var RESULT_PREVIEW_CHARS = 2e3;
 async function runListing(runFolder, cwd) {
@@ -40190,7 +40560,7 @@ async function runListing(runFolder, cwd) {
     throw new ArgumentError(`${runFolder} is not a run's output folder: it has no result.json (a regular file)`);
   let bytes;
   try {
-    bytes = await readFile2(file2);
+    bytes = await readFile3(file2);
   } catch (err) {
     throw new ArgumentError(`${file2} could not be read (${err.code})`);
   }
@@ -40234,6 +40604,7 @@ async function deliver(d, a) {
     destinationsState = a.destinations.map((n) => rows.find((r) => r.name === n) ?? { name: n, saved: false });
   }
   const facts = { tool, argv, listing, destinationsState };
+  const ask = `Deliver the run in ${runFolder}${a.to !== void 0 ? ` to the folder ${a.to}` : ""}${a.destinations?.length ? `${a.to !== void 0 ? " and" : ""} to ${a.destinations.join(", ")}` : ""}?`;
   if (a.confirm === void 0)
     return previewText({
       operation: {
@@ -40247,10 +40618,10 @@ async function deliver(d, a) {
       },
       writes: false,
       note: "Delivery preview. The CLI copies each listed deliverable to the folder and sends the run's result and deliverables to each destination, after checking every file against the digest the run listed; the run folder is left as it is. A destination receives the files' contents."
-    }, facts);
+    }, facts, ask);
   const consent = await confirmed(d.server, tool, a.confirm, facts, {
     unsigned: false,
-    ask: `Deliver the run in ${runFolder}${a.to !== void 0 ? ` to the folder ${a.to}` : ""}${a.destinations?.length ? `${a.to !== void 0 ? " and" : ""} to ${a.destinations.join(", ")}` : ""}?`
+    ask
   });
   if (!isConsent(consent))
     return consent;
@@ -40307,7 +40678,7 @@ function registerManagedTools(d) {
       throw new ArgumentError(NEEDS_CLI);
     const refresh = ["managed", "refresh"];
     flag(refresh, "registry", a.registry);
-    const changed = await runCli(d.bin, refresh, d.defaults);
+    const changed = await d.cli(refresh);
     if (changed.spawnError || changed.code !== 0)
       return toToolResult("agentry_managed_refresh", changed);
     const show = ["managed", "show", "--json"];
@@ -40398,7 +40769,7 @@ function registerReadTools(d) {
     }
   }, (a) => guard("agentry_schedule_pause", async () => {
     const id = checkScheduleId(a.id);
-    const changed = await runCli(d.bin, ["schedule", a.action, id], d.defaults);
+    const changed = await d.cli(["schedule", a.action, id]);
     if (changed.spawnError || changed.code !== 0)
       return toToolResult("agentry_schedule_pause", changed);
     return d.run("agentry_schedule_pause", ["schedule", "show", id, "--json"]);
@@ -40419,7 +40790,7 @@ function registerReadTools(d) {
     return d.run("agentry_schedule_list", ["runhost", "schedules", a.on, "--json"]);
   }));
   registerTool(d.server, "agentry_models_list", {
-    description: "List the saved models on this computer, each a provider and a model id under the person's name for it, and which is the default, with agentry models list --json (never a key). agentry_run's and agentry_session_start's model names one of them; without it a run is on the default. A model on a server of the person's own carries, once that server was checked and when the CLI reports it, `endpoint`: what the server does with a run's requests (`toolCalls`: `parsed`, `text`, `none` or `refused`; `callsTogether`, `callIds`; `reasoningField`, the member its reasoning comes in; `reasoningReplay`: `taken`, `dropped` or `not-asked`, and `replayField`, the member it reads reasoning back from; `defaultOutputLimit`, the server's own answer limit when one was found; `build`; `checked`), and `endpointWarnings`, each naming the server setting to look at: tell the person a warning in its own words. Checking the server again is `agentry models check <name>`, in a terminal. With `on`, a remote runhost's name, it lists the saved models that runhost holds, read from the runhost now (`agentry runhost model <on> --json`, CLI v0.7.39 or later): `models` each with `id`, `name`, `provider`, `model` (the provider's model id), `contextWindow` when known, `default` for the runhost's default, `kind` (`key`: a key kept in the runhost's store; `no-key`: an endpoint that takes none; `sign-in`: a plan the runhost is signed in to; `credits`: Agentry credits paid with the runhost's own token), `refusal` when a turn on it would be refused there now (its sign-in is missing or expired, say), and `users`, the agents and schedules that name it (`kind`, `id`, `name`); then `default` (the runhost's default id, empty when it holds none) and `max` (how many a runhost may hold). Its names are what agentry_agent_model's `on` and agentry_run's `model` with `on` take. agentry_runhost_list gives each runhost's saved models as this computer last read them. Adding a saved model to a runhost, taking one away and choosing its default (`agentry runhost model <runhost> --add|--remove|--default`) stay in a terminal: they read a key from the keychain, sign the runhost in from the person's browser, or revoke a credential. Adding, editing, removing or checking a saved model on this computer, changing its default and adding a provider stay in a terminal or the desktop.",
+    description: "List the saved models on this computer, each a provider and a model id under the person's name for it, and which is the default, with agentry models list --json (never a key). A model carries `compactAt` when the person set the size, in tokens, at which the Agentry harness summarises a conversation when that comes before its share of the model's window (absent when the share alone decides); setting it is `agentry models edit <name> --compact-at <tokens>` in a terminal (0 clears it; CLI v0.7.68 or later). agentry_run's and agentry_session_start's model names one of them; without it a run is on the default. A model on a server of the person's own carries, once that server was checked and when the CLI reports it, `endpoint`: what the server does with a run's requests (`toolCalls`: `parsed`, `text`, `none` or `refused`; `callsTogether`, `callIds`; `reasoningField`, the member its reasoning comes in; `reasoningReplay`: `taken`, `dropped` or `not-asked`, and `replayField`, the member it reads reasoning back from; `defaultOutputLimit`, the server's own answer limit when one was found; `build`; `checked`), and `endpointWarnings`, each naming the server setting to look at: tell the person a warning in its own words. Checking the server again is `agentry models check <name>`, in a terminal. With `on`, a remote runhost's name, it lists the saved models that runhost holds, read from the runhost now (`agentry runhost model <on> --json`, CLI v0.7.39 or later): `models` each with `id`, `name`, `provider`, `model` (the provider's model id), `contextWindow` when known, `default` for the runhost's default, `kind` (`key`: a key kept in the runhost's store; `no-key`: an endpoint that takes none; `sign-in`: a plan the runhost is signed in to; `credits`: Agentry credits paid with the runhost's own token), `refusal` when a turn on it would be refused there now (its sign-in is missing or expired, say), and `users`, the agents and schedules that name it (`kind`, `id`, `name`); then `default` (the runhost's default id, empty when it holds none) and `max` (how many a runhost may hold). Its names are what agentry_agent_model's `on` and agentry_run's `model` with `on` take. agentry_runhost_list gives each runhost's saved models as this computer last read them. Adding a saved model to a runhost, taking one away and choosing its default (`agentry runhost model <runhost> --add|--remove|--default`) stay in a terminal: they read a key from the keychain, sign the runhost in from the person's browser, or revoke a credential. Adding, editing, removing or checking a saved model on this computer, changing its default and adding a provider stay in a terminal or the desktop.",
     inputSchema: {
       policy: external_exports.string().optional().describe("The operator policy file; the default when omitted. Not taken with `on`."),
       on: external_exports.string().optional().describe("A remote runhost's name (see agentry_runhost_list): list the saved models that runhost holds instead of this computer's.")
@@ -40623,6 +40994,7 @@ function registerRunTools(d) {
       timeoutSeconds: external_exports.number().int().min(1).max(86400).optional().describe(`Stop the run after this many seconds; the runner policy's budget when omitted (${DEFAULT_RUN_TIMEOUT_SECONDS} by default).`),
       adapter: external_exports.string().optional().describe("The harness adapter (default docker-agent)."),
       model: external_exports.string().optional().describe("The saved model to run on, by its name or id (see agentry_models_list; `--model`, CLI v0.7.39 or later). Its provider's credential pays and the harness follows that credential unless adapter names one. This computer's default saved model when omitted; a name it does not have is refused, never replaced by the default. With `on` it is one of this computer's saved models, and its credential alone travels with the run (CLI v0.7.39 or later); the runhost's own saved models are for agentry_agent_model's on, not a run's."),
+      overseer: external_exports.string().optional().describe("The saved model to use as the Agentry harness's overseer for this run, by its name or id (see agentry_models_list; `--overseer`), or `off` for none: a second model that reads the whole run and writes its summaries, words messages for a run going round in circles and reads a turn's end against the task. The run's whole conversation is sent to that model's provider, and its requests count in the run's cost. Pass it only when the person asked; otherwise the computer's own setting decides (`agentry harness overseer`, which is a terminal command: no tool sets it). Needs the Agentry harness, and a model whose context window is as large as the run's model's."),
       out: external_exports.string().optional().describe("The output folder for reports and receipts; the CLI's default under ./agentry-out when omitted."),
       deliverTo: external_exports.string().optional().describe("Copy the run's deliverables, once it succeeds, to FOLDER/<QuickAgent>/<date time> <title>/ (`--deliver-to`); the CLI's deliver.folder setting, if any, when omitted. The run folder is left as it is."),
       destinations: external_exports.array(external_exports.string()).optional().describe("Send the run's result and deliverables, once it succeeds, to these saved destinations (`--destination`; see agentry_destinations_list). Without it, the QuickAgent's default set, which the preview names."),
@@ -40684,7 +41056,7 @@ function registerRunTools(d) {
     }
   }, (a) => guard("agentry_run_export", () => runExport(d, a)));
   registerTool(d.server, "agentry_run_cancel", {
-    description: "Stop a run this server started, by its id: the CLI gets SIGINT, as Ctrl-C would send it, so its teardown runs and it writes its envelope and receipts; SIGKILL follows after a minute if it is still there. Waits up to waitSeconds for the end and returns the run as agentry_run_status would: cancelled with the CLI's envelope (the class it reports, `cancelled: true` beside it), or still running if the teardown is not done yet, in which case call agentry_run_status again. A run started by an earlier server process is signalled by its process id. Cancel only when the person asks.",
+    description: "Stop a run this server started, by its id: the CLI gets SIGINT, as Ctrl-C would send it, so its teardown runs and it writes its envelope and receipts; SIGKILL follows after a minute if it is still there. Waits up to waitSeconds for the end and returns the run as agentry_run_status would: cancelled with the CLI's envelope (the class it reports, `cancelled: true` beside it), or still running if the teardown is not done yet, in which case call agentry_run_status again. A run started by an earlier server process is signalled only while its process is still the one the record names; where that cannot be told, nothing is signalled and `note` says so. Cancel only when the person asks.",
     inputSchema: {
       id: external_exports.string().describe("The run id a detached start or agentry_run_status returned."),
       waitSeconds: external_exports.number().int().min(0).max(600).optional().describe("How long to wait for the run to end before answering (default 30).")
@@ -40699,6 +41071,8 @@ function registerRunTools(d) {
     const s = await d.runs.cancel(a.id);
     if (!s)
       throw new ArgumentError(noSuchRun(a.id));
+    if (s.record.state === "running" && !s.record.cancelRequested)
+      return statusResult(d, s);
     const waited = await d.runs.waitForEnd(a.id, (a.waitSeconds ?? 30) * 1e3, extra.signal);
     return statusResult(d, waited ?? s);
   }));
@@ -40769,6 +41143,7 @@ async function runExport(d, a) {
   flag(argv, "out", out);
   argv.push("--json");
   const facts = { tool, argv, run: { dir: run2.dir, runId: run2.runId ?? null }, file: file2, replaces };
+  const ask = `Write the run in ${run2.dir} as a trajectory to ${file2}${replaces ? ", replacing the file there" : ""}?`;
   if (a.confirm === void 0)
     return previewText({
       operation: {
@@ -40785,10 +41160,10 @@ async function runExport(d, a) {
       },
       writes: false,
       note: "Export preview. The CLI writes the run's trajectory to the file: the task, each model reply with its reasoning, tool calls, arguments and results, and each request's tokens and cost, read from the run's receipts as they were masked for secrets. Nothing is sent anywhere." + (replaces ? " A file is there already and is replaced." : "")
-    }, facts);
+    }, facts, ask);
   const consent = await confirmed(d.server, tool, a.confirm, facts, {
     unsigned: false,
-    ask: `Write the run in ${run2.dir} as a trajectory to ${file2}${replaces ? ", replacing the file there" : ""}?`
+    ask
   });
   if (!isConsent(consent))
     return consent;
@@ -40883,7 +41258,7 @@ ${first.text}` },
 // dist/session.js
 import { spawn as spawn4 } from "node:child_process";
 import { createWriteStream } from "node:fs";
-import { mkdtemp as mkdtemp2, open as open3, readFile as readFile3, writeFile as writeFile3, rm as rm3, mkdir as mkdir2 } from "node:fs/promises";
+import { mkdtemp as mkdtemp2, open as open3, readFile as readFile4, writeFile as writeFile3, rm as rm3, mkdir as mkdir2 } from "node:fs/promises";
 import { tmpdir as tmpdir2 } from "node:os";
 import { join as join9, basename as basename2, resolve as resolve7 } from "node:path";
 import { createHash as createHash4 } from "node:crypto";
@@ -41260,20 +41635,32 @@ function stopSession(d, then) {
     then();
   }
 }
-function stopSessionsOnClose(d) {
-  d.server.server.onclose = () => stopSession(d, () => {
-  });
+async function stopHeld(d) {
+  await Promise.allSettled([
+    d.runs.close(),
+    d.closeCommands(CLOSE_GRACE_MS),
+    new Promise((resolve8) => stopSession(d, resolve8))
+  ]);
 }
 function installShutdown(d) {
-  for (const sig of ["SIGINT", "SIGTERM"]) {
-    process.once(sig, () => stopSession(d, () => process.exit(0)));
-  }
+  let leaving;
+  const leave = () => {
+    leaving ??= stopHeld(d).then(() => process.exit(0));
+  };
+  for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"])
+    process.on(sig, leave);
+  process.stdin.once("end", leave);
+  process.stdin.once("close", leave);
+  process.stdout.on("error", () => {
+  });
+  process.stderr.on("error", () => {
+  });
   process.on("exit", () => {
     const s = d.sessions.current;
     if (s && !s.exited)
       s.child.kill("SIGKILL");
   });
-  stopSessionsOnClose(d);
+  d.server.server.onclose = leave;
 }
 async function sessionStart(d, a) {
   if (process.platform === "win32")
@@ -41302,12 +41689,16 @@ async function sessionStart(d, a) {
     const argv = runArgv({ ...a, out: base }, c, "interactive", task.path);
     await mkdir2(resolve7(d.cwd ?? process.cwd(), base), { recursive: true });
     argv.push("--session-inputs", inputsDir);
-    const opening = task.path ? await readFile3(resolve7(d.cwd ?? process.cwd(), task.path), "utf8") : void 0;
+    const opening = task.path ? await readFile4(resolve7(d.cwd ?? process.cwd(), task.path), "utf8") : void 0;
     argv.push("--session-protocol", "--output-format", "json");
     const child = spawn4(d.bin, argv, {
       env: { ...process.env, ...d.env },
       cwd: d.cwd,
-      stdio: ["pipe", "pipe", "pipe", "pipe"]
+      stdio: ["pipe", "pipe", "pipe", "pipe"],
+      // Its own process group, so an interrupt at the server's terminal is
+      // the server's to pass on, once: the CLI ends at a second one before
+      // its teardown is done. The end of its input still ends it.
+      detached: true
     });
     session = new ProtocolSession(child, c.plan.ref, base, `${base}.cli.log`, async () => {
       await task.done();
@@ -41421,7 +41812,7 @@ async function sessionAdd(d, a) {
     return s;
   const path = resolve7(d.cwd ?? process.cwd(), a.path);
   const fileDigest = await fingerprint(path);
-  const content = await readFile3(path);
+  const content = await readFile4(path);
   const facts = {
     tool: "agentry_session_add",
     sessionId: s.id,
@@ -41430,11 +41821,12 @@ async function sessionAdd(d, a) {
     size: content.length,
     sha256: createHash4("sha256").update(content).digest("hex")
   };
+  const ask = `Give ${path} (${content.length} bytes) to session ${s.id}, read-only?`;
   if (a.confirm === void 0)
-    return previewText({ input: facts, writes: false }, facts);
+    return previewText({ input: facts, writes: false }, facts, ask);
   const consent = await confirmed(d.server, "agentry_session_add", a.confirm, facts, {
     unsigned: false,
-    ask: `Give ${path} (${content.length} bytes) to session ${s.id}, read-only?`
+    ask
   });
   if (!isConsent(consent))
     return consent;
@@ -41506,6 +41898,7 @@ function registerSessionTools(d) {
       timeoutSeconds: external_exports.number().int().min(1).max(86400).optional().describe("Session wall-clock budget in seconds."),
       adapter: external_exports.string().optional().describe("The harness adapter (default docker-agent)."),
       model: external_exports.string().optional().describe("The saved model to run on, by its name or id (see agentry_models_list; `--model`, CLI v0.7.39 or later). Its provider's credential pays and the harness follows that credential unless adapter names one. This computer's default saved model when omitted; a name it does not have is refused, never replaced by the default. With `on` it is one of this computer's saved models, and its credential alone travels with the run (CLI v0.7.39 or later); the runhost's own saved models are for agentry_agent_model's on, not a run's."),
+      overseer: external_exports.string().optional().describe("The saved model to use as the Agentry harness's overseer for this run, by its name or id (see agentry_models_list; `--overseer`), or `off` for none: a second model that reads the whole run and writes its summaries, words messages for a run going round in circles and reads a turn's end against the task. The run's whole conversation is sent to that model's provider, and its requests count in the run's cost. Pass it only when the person asked; otherwise the computer's own setting decides (`agentry harness overseer`, which is a terminal command: no tool sets it). Needs the Agentry harness, and a model whose context window is as large as the run's model's."),
       out: external_exports.string().optional().describe("The output folder for the transcript, reports and receipts; a folder the server makes when omitted."),
       policy: external_exports.string().optional().describe("The operator policy file; the default when omitted."),
       registry: external_exports.string().optional().describe("Registry base URL; the CLI's configured default when omitted."),
@@ -41615,7 +42008,7 @@ function registerWriteTools(d) {
 
 // dist/server.js
 var SERVER_NAME = "agentry-mcp";
-var SERVER_VERSION = "0.7.35";
+var SERVER_VERSION = "0.7.39";
 function instructions(bin, cliVersion) {
   return [
     `This server drives the agentry CLI installed on this machine (${bin}, agentry ${cliVersion}) so you can search a registry, read a QuickAgent's capability contract, verify a release and check the machine. Every tool is one CLI command; every result is the CLI's own JSON in an envelope with the exit class and the CLI's log.`,

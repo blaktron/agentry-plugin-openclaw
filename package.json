@@ -1,6 +1,6 @@
 {
   "name": "@secureagentry/openclaw-agentry",
-  "version": "0.7.2",
+  "version": "0.7.4",
   "description": "Find, verify, install and run QuickAgents (signed, scanned agent packages with a declared capability contract) and build your own, from your agent host.",
   "type": "module",
   "license": "MIT",
@@ -49,8 +49,8 @@
       "minGatewayVersion": "2026.10.1"
     },
     "build": {
-      "openclawVersion": "2026.12.3",
-      "pluginSdkVersion": "2026.12.3"
+      "openclawVersion": "2026.12.23",
+      "pluginSdkVersion": "2026.12.23"
     }
   }
 }

@@ -2,7 +2,7 @@
 
 The bundled Agentry MCP server (`server/agentry-mcp.mjs`) includes these packages.
 
-## @modelcontextprotocol/sdk 1.32.2 (MIT)
+## @modelcontextprotocol/sdk 1.32.3 (MIT)
 
 ```text
 MIT License
@@ -28,7 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## ajv 8.20.0 (MIT)
+## ajv 8.21.0 (MIT)
 
 ```text
 The MIT License (MIT)
@@ -80,7 +80,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## fast-deep-equal 3.1.3 (MIT)
+## fast-deep-equal 3.1.5 (MIT)
 
 ```text
 MIT License
@@ -213,7 +213,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## agentry-mcp 0.7.35
+## agentry-mcp 0.7.39
 
 ```text
 MIT License

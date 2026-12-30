@@ -8,9 +8,14 @@
 //    are the owner's.
 //  - OpenClaw declares MCP elicitation only when MCP Apps are on, so a call
 //    that confirms a preview, or changes the setup, is held for the person's
-//    approval through OpenClaw's own approval prompt.
+//    approval through OpenClaw's own approval prompt, with the question of
+//    the preview it confirms. OpenClaw cuts a longer prompt in the middle, so
+//    a call whose arguments do not fit is refused instead.
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
-import { agentryTool, approvalFor } from "./gate.mjs";
+import { agentryTool, approvalFor, rememberPreview } from "./gate.mjs";
+
+// The most an approval's description holds.
+const DESCRIPTION_MAX = 512;
 
 export default definePluginEntry({
   id: "agentry",
@@ -18,6 +23,9 @@ export default definePluginEntry({
   description: "Find, verify, install and run QuickAgents, and build your own.",
   register(api) {
     const config = () => api.pluginConfig ?? {};
+    api.on("after_tool_call", (event) => {
+      if (!event.error) rememberPreview(event.toolName, event.result);
+    });
     api.on("before_tool_call", async (event, ctx) => {
       if (!agentryTool(event.toolName)) return;
       const requester = ctx?.requester;
@@ -28,8 +36,9 @@ export default definePluginEntry({
             "Only the owner of this OpenClaw gateway can use Agentry here: its tools act with the owner's Agentry sign-in.",
         };
       }
-      const approval = approvalFor(event.toolName, event.params);
+      const approval = approvalFor(event.toolName, event.params, { limit: DESCRIPTION_MAX });
       if (!approval) return;
+      if (approval.refusal) return { block: true, blockReason: approval.refusal };
       return {
         requireApproval: {
           ...approval,

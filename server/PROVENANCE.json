@@ -1,23 +1,23 @@
 {
   "server": "agentry-mcp",
-  "version": "0.7.35",
-  "release": "https://github.com/blaktron/agentry-mcp/releases/download/v0.7.35/agentry-mcp-0.7.35.tar.gz",
-  "tarballSha256": "3c5d99c1bb8da4208d674c17290b8d1823756a4a4f0ca8f0bd2664dec871f26b",
-  "sourceCommit": "c9549c15762c8cd758d3572d451a4f7616fbc3f6",
+  "version": "0.7.39",
+  "release": "https://github.com/blaktron/agentry-mcp/releases/download/v0.7.39/agentry-mcp-0.7.39.tar.gz",
+  "tarballSha256": "4757ac9336970d0866b293b868231dc16b22ba4e58d504357a28f8371a516bc7",
+  "sourceCommit": "19a7118ce37d13f7345382e2ec67fd83c59ce362",
   "signedBy": "F859BAEC0B0AD025",
   "bundler": "esbuild 0.28.2",
-  "bundleSha256": "918100e4a5eea0f575ae77e4308a7515eae5ec5247eea113e12d1182e5b0e2d9",
+  "bundleSha256": "ad1c1a9238dc6fe8d67918f2ca082fa5a641e312e14f1faccda07352445ed60b",
   "minCli": "0.6.63",
   "node": ">=24",
   "packages": [
     {
       "name": "@modelcontextprotocol/sdk",
-      "version": "1.32.2",
+      "version": "1.32.3",
       "license": "MIT"
     },
     {
       "name": "ajv",
-      "version": "8.20.0",
+      "version": "8.21.0",
       "license": "MIT"
     },
     {
@@ -27,7 +27,7 @@
     },
     {
       "name": "fast-deep-equal",
-      "version": "3.1.3",
+      "version": "3.1.5",
       "license": "MIT"
     },
     {
